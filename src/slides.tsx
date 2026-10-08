@@ -1,7 +1,7 @@
 import { Fragment, useLayoutEffect, useRef } from "react";
 import type { SlideDef } from "./deck";
 import { Frag, useStep } from "./deck";
-import { Slide, tokenize } from "./ui";
+import { Code, Slide, tokenize } from "./ui";
 import { Logo } from "./brand/Blobs";
 import { TraceStream } from "./diagrams/TraceStream";
 import { SearchPrune } from "./diagrams/SearchPrune";
@@ -16,7 +16,10 @@ import { PRIMITIVE_ART, LAYER_ART, GATE_ART } from "./diagrams/PrimitiveArt";
 import { ContextGraph } from "./diagrams/ContextGraph";
 import { ForkTree, Landscape } from "./diagrams/ForkTree";
 import { Compile } from "./diagrams/Compile";
+import { LoopVsPlan } from "./diagrams/LoopVsPlan";
+import { ExposureCompile } from "./diagrams/ExposureCompile";
 import desirePath from "./assets/desire-path.jpg";
+import devoxxLogo from "./assets/devoxx-white.svg";
 
 const centered: React.CSSProperties = {
   display: "flex",
@@ -32,16 +35,11 @@ const centered: React.CSSProperties = {
 const TitleSlide = () => (
   <Slide tone="navy">
     <Logo height={44} />
-    <h1>
-      Experience Is Abundant.
-      <br />
-      Knowledge Is Distilled.
-    </h1>
-    <p className="lead" style={{ maxWidth: 980 }}>
-      What agentic AI leaves behind, and what it takes to turn that into
-      something an agent — or an enterprise — can actually reuse.
+    <h1>Agents Shouldn't Control Control Flow</h1>
+    <p className="lead" style={{ maxWidth: 1100, fontSize: 46 }}>
+      Once you know how, put it in code.
     </p>
-    <p className="small byline" style={{ marginTop: 8 }}>
+    <p className="small byline" style={{ marginTop: 8, fontSize: 42 }}>
       Jeremy Adams · Neo4j
     </p>
   </Slide>
@@ -566,14 +564,160 @@ const SourceCodeSlide = () => (
     </Slide>
 );
 
-// ── 23b. The larger picture: the knowledge layer ─────────────────────
+// ── 23a. Demo: the graph governs, the compiler derives ──────────────
+const DemoCompileSlide = () => {
+  const step = useStep();
+  return (
+    <Slide kicker="DEMO: SHOW AND TELL" className="wide">
+      <h2>The graph governs. The compiler derives the agent.</h2>
+      <div className="grow" style={{ ...centered, alignItems: "flex-start" }}>
+        <ExposureCompile part={step} />
+      </div>
+      <p className="tiny muted">
+        Same colour, same thing: a capability becomes an MCP call, PRODUCES
+        becomes an extractor, FANS_OUT_OVER becomes a{" "}
+        <code>@ParallelMapperAgent</code>. Only the synthesizer gets a model.
+        Not drawn: DEPENDS_ON, McpTool/McpServer, Team, Skill.
+      </p>
+    </Slide>
+  );
+};
+
+// ── 23a′. Demo: the code behind the picture ─────────────────────────
+const SELECT_CYPHER = `
+// compiler/derive.mjs
+MATCH (o:BusinessOperation {key:$op})
+      -[:REQUIRES]->(:Concept)
+      -[:COMPRISES*0..]->(concept:Concept)
+MATCH (cap:Capability)-[:EVIDENCE_FOR]->(concept)
+MATCH (cap)-[:IMPLEMENTED_BY]->(tool:McpTool)
+      -[:EXPOSED_BY]->(server:McpServer)
+`;
+const BINDING_JAVA = `
+/** PRODUCES (:Binding {key:"services"}) from cap.customer_integration. */
+public static class ServicesBinding {
+    @Agent(value = "Extracts the services binding", outputKey = "services")
+    public List<String> extract(
+            @V("customerIntegration") String customerIntegration) {
+        return Extractors.list(customerIntegration, "depends_on_services");
+    }
+}
+
+/** FANS_OUT_OVER (:Binding {key:"services"}) */
+public interface ServiceOwnership {
+    @ParallelMapperAgent(
+            subAgent = ServiceOwnershipItem.class,
+            itemsProvider = "services",
+            outputKey = "serviceOwnership")
+    List<String> call();
+}
+`;
+const DemoCodeSlide = () => (
+  <Slide kicker="SHOW AND TELL" className="wide">
+    <h2>A graph path selects it. An edge becomes an annotation.</h2>
+    <div className="row tight" style={{ alignItems: "flex-start", gap: 28 }}>
+      <div style={{ flex: "0 0 560px" }}>
+        <Code title="the selection · Cypher" small>{SELECT_CYPHER}</Code>
+        <p className="small" style={{ marginTop: 18 }}>
+          <code>COMPRISES*0..</code> is the whole security beat: connect a
+          concept and its capabilities become reachable. Jira and Workday
+          never appear because no path reaches them.
+        </p>
+      </div>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <Code title="generated · AssessCustomerExposureWorkflow.java" small>{BINDING_JAVA}</Code>
+      </div>
+    </div>
+  </Slide>
+);
+
+// ── 23b. Demo: one edge ─────────────────────────────────────────────
+const DemoEdgeSlide = () => {
+  const step = useStep();
+  return (
+    <Slide kicker="ONE EDGE" className="wide">
+      <h2>Security records one fact. The agent changes shape.</h2>
+      <div className="grow" style={{ ...centered, alignItems: "flex-start" }}>
+        <ExposureCompile security part={step} />
+      </div>
+      <Frag at={2}>
+        <p className="small" style={{ margin: 0 }}>
+          One <code>MERGE</code> brought in a capability, an MCP server, a
+          permission, a redaction and the security team's pinned skill.
+          Nobody wrote the new Java, and CI stopped the permission nobody
+          granted.
+        </p>
+      </Frag>
+    </Slide>
+  );
+};
+
+// ── 23c. Demo: what the one edge required and brought ───────────────
+const IDENTITY_YAML = `
+# deploy/agent-identity.yaml
+identity: agent:/⁠/account-intelligence
+scopes:
+  - AccountRead
+  - ContractRead
+  - FinanceRead
+  - IncidentRead
+  - ServiceCatalogRead
+# Deliberately absent: SecurityRead
+`;
+const POLICY_FAIL = `
+$ npm run check:policy
+  FAIL AssessCustomerExposure
+   needs SecurityRead, which agent:/⁠/account-intelligence does not hold
+     via cap.vulnerability_findings -> security.list_findings
+`;
+const PINS_JAVA = `
+ * Permissions this workflow requires the deployed agent identity to hold:
+ *   AccountRead
+ *   ContractRead
+ *   FinanceRead
+ *   IncidentRead
+ *   SecurityRead
+ *   ServiceCatalogRead
+
+private static final SkillLoader LOADER = SkillLoader.builder()
+    // skill.interpret-ar-aging@v2 — owned by team.finance
+    .pin("skills/interpret-ar-aging/SKILL.md", "7a92dbd1…")
+    // skill.interpret-contract-terms@v4 — owned by team.revenue-operations
+    .pin("skills/interpret-contract-terms/SKILL.md", "9009d56f…")
+    // skill.interpret-vulnerability-findings@v4 — owned by team.security
+    .pin("skills/interpret-vulnerability-findings/SKILL.md",
+         "46f73d5bb9e2dd053e553a6b61bd6ae36812a284c9bd7e503d2bdd5d41cf6e12")
+    .build();
+`;
+const DemoGroundSlide = () => (
+  <Slide kicker="ONE EDGE" className="wide">
+    <h2>What the edge asked for, and what it brought with it.</h2>
+    <div className="row tight gv-code" style={{ alignItems: "flex-start", gap: 28 }}>
+      <div style={{ flex: "0 0 660px", display: "flex", flexDirection: "column", gap: 18 }}>
+        <Code title="the identity · held" small mark="SecurityRead">{IDENTITY_YAML}</Code>
+        <Code title="gate 2 · permission" small mark="SecurityRead">{POLICY_FAIL}</Code>
+      </div>
+      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 18 }}>
+        <Code title="recompiled · AssessCustomerExposureWorkflow.java" small mark={["SecurityRead", "skill.interpret-vulnerability-findings@v4", "interpret-vulnerability-findings"]}>{PINS_JAVA}</Code>
+      </div>
+    </div>
+    <p className="small" style={{ margin: "auto 0 0", fontSize: 24 }}>
+      The security team's guidance{" "}
+      (<code className="tk-mark">interpret-vulnerability-findings</code>)
+      arrives in the same diff as their capability, pinned by checksum.
+      Granting <code className="tk-mark">SecurityRead</code> is a pull
+      request they approve, because they own the data.
+    </p>
+  </Slide>
+);
+
+// ── 23c′. The larger picture: the knowledge layer ────────────────────
 const KL_COLS = [
   { key: "ont", title: "Ontologies", items: ["Domain model", "Systems metadata", "Business rules"] },
   { key: "data", title: "Data", items: ["Reference", "Domain", "Virtual graphs"] },
   { key: "mem", title: "Memory", items: ["Long & short term", "Procedural", "Context graph"] },
 ];
 const KnowledgeLayerSlide = () => {
-  const step = useStep();
   const panelRef = useRef<HTMLDivElement | null>(null);
   const memRef = useRef<HTMLDivElement | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
@@ -597,9 +741,9 @@ const KnowledgeLayerSlide = () => {
   }, []);
   return (
     <Slide kicker="THE LARGER PICTURE" className="wide">
-      <h2>Memory is one pillar of a complete knowledge layer.</h2>
+      <h2>There's more to a complete knowledge layer.</h2>
       <div className="kl-row">
-        <div ref={panelRef} className="kl-panel" data-focus={step >= 1 ? "true" : "false"}>
+        <div ref={panelRef} className="kl-panel" data-focus="false">
           <div className="kl-top">
             <div className="kl-pill">Applications</div>
             <div className="kl-pill">Agents</div>
@@ -633,8 +777,6 @@ const KnowledgeLayerSlide = () => {
           </blockquote>
         </div>
       </div>
-      {/* Own layer, so its disappearance never shifts the text column. */}
-      {step === 0 ? <p className="tiny muted press-hint">→ press to place this talk</p> : null}
     </Slide>
   );
 };
@@ -724,6 +866,16 @@ const ContextGraphSlide = () => (
           here.
         </p>
       </div>
+    </div>
+  </Slide>
+);
+
+// ── 18a. Demo cue: tools in a loop vs code plus a classifier ────────
+const LoopVsPlanSlide = () => (
+  <Slide kicker="DEMO: TOOLS IN A LOOP VS. CODE + CLASSIFIER" className="wide">
+    <h2>Same question, two architectures.</h2>
+    <div className="grow" style={{ ...centered, alignItems: "flex-start" }}>
+      <LoopVsPlan />
     </div>
   </Slide>
 );
@@ -978,28 +1130,17 @@ const EndUpSlide = () => {
 const ClosingSlide = () => (
   <Slide tone="teal" blobs={false} kicker="THE LESSON">
     <div className="grow" style={{ ...centered, flexDirection: "column", alignItems: "flex-start", gap: 26 }}>
-      <h2 style={{ maxWidth: 1350 }}>
-        <em>Experience is abundant. Knowledge is distilled.</em>
-      </h2>
-<p></p>
-<p></p>
-<p></p>
-<p></p>
-      <p className="claim" style={{ maxWidth: 1350 }}>
-        It's not <em>how much</em> you remember.
+      <p className="claim" style={{ maxWidth: 1460, fontSize: 72 }}>
+        Once you know how, <em>put it in code.</em>
       </p>
-      <p className="lead" style={{ fontSize: 38, maxWidth: 1350 }}>
-        It's how you <em>store</em> it, what you <em>distill</em> it into,
-        and whether you can <em>trace</em> it back.
+<p></p>
+<p></p>
+<p></p>
+<p></p>
+      <p className="lead" style={{ fontSize: 36, maxWidth: 1460 }}>
+        Your agent is brilliant, but it doesn't need to solve the same
+        problem over and over.
       </p>
-      <div className="row tight thesis-pillars">
-        {PILLARS.map((p) => (
-          <div key={p.k} className="thesis-pillar">
-            <h3>{p.k}</h3>
-            <p>{p.v}</p>
-          </div>
-        ))}
-      </div>
     </div>
   </Slide>
 );
@@ -1082,6 +1223,20 @@ const REFS: { href: string; label: string; desc: string }[] = [
     desc: "Inducing reusable workflows from trajectories.",
   },
 ];
+// ── Thank you: Neo4j ♥ Devoxx ───────────────────────────────────────
+const ThankYouSlide = () => (
+  <Slide tone="navy" blobs={false} footer={false}>
+    <div className="grow" style={{ ...centered, flexDirection: "column", gap: 56 }}>
+      <h1 style={{ margin: 0, fontSize: 120 }}>Thank you!</h1>
+      <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
+        <Logo height={64} />
+        <span style={{ fontSize: 60, lineHeight: 1 }} aria-label="loves">❤️</span>
+        <img src={devoxxLogo} alt="Devoxx" style={{ height: 50, display: "block" }} />
+      </div>
+    </div>
+  </Slide>
+);
+
 const ThanksSlide = () => (
   <Slide kicker="FURTHER READING">
     <h2>Thanks</h2>
@@ -1118,20 +1273,25 @@ export const slides: SlideDef[] = [
   { render: () => <MemorySkillsDividerSlide /> },
   { steps: 1, render: () => <SearchPruneSlide /> },
   { steps: 1, render: () => <ForkTreeSlide /> },
+  { render: () => <LoopVsPlanSlide /> },
   { steps: 2, render: () => <DeterministicSlide /> },
   { steps: 1, render: () => <LoopSlide /> },
   { steps: 1, render: () => <FrozenSlide /> },
-  // Act 4 — keep it traceable
+  // Close — the claim
+  { steps: 1, render: () => <SourceCodeSlide /> },
+  { steps: 1, render: () => <DemoCompileSlide /> },
+  { render: () => <DemoCodeSlide /> },
+  { steps: 2, render: () => <DemoEdgeSlide /> },
+  { render: () => <DemoGroundSlide /> },
+  { render: () => <KnowledgeLayerSlide /> },
+  { render: () => <ClosingSlide /> },
+  { render: () => <ThankYouSlide /> },
+  // Backup — past Thanks, for Q&A or a longer slot
+  { render: () => <ThanksSlide /> },
   { render: () => <CounterTransitionSlide /> },
   { steps: 2, render: () => <GatesSlide /> },
   { steps: 1, render: () => <ProvenanceSlide /> },
-  // Close — the claim
   { steps: 1, render: () => <EndUpSlide /> },
-  { steps: 1, render: () => <SourceCodeSlide /> },
-  { steps: 1, render: () => <KnowledgeLayerSlide /> },
-  { render: () => <ClosingSlide /> },
-  { render: () => <ThanksSlide /> },
-  // Backup — past Thanks, for Q&A or a longer slot
   { steps: 1, render: () => <LadderSlide /> },
   { steps: 1, render: () => <ConsolidationSlide /> },
 ];

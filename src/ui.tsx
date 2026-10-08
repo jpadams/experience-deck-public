@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { Blobs, Logo, type Tone } from "./brand/Blobs";
 
 const ON_DARK: Tone[] = ["navy", "teal", "closing"];
@@ -107,6 +107,7 @@ export const Code = ({
   small,
   highlight = [],
   dim = [],
+  mark,
 }: {
   children: string;
   title?: string;
@@ -115,7 +116,13 @@ export const Code = ({
   highlight?: number[];
   /** 1-indexed lines to dim. */
   dim?: number[];
+  /** Literal words to call out wherever they appear (styled by .tk-mark). */
+  mark?: string | string[];
 }) => {
+  const marks = mark === undefined ? [] : Array.isArray(mark) ? mark : [mark];
+  const markRe = marks.length
+    ? new RegExp(`(${marks.map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`)
+    : null;
   const lines = children.replace(/^\n/, "").replace(/\n\s*$/, "").split("\n");
   return (
     <div className="code-wrap">
@@ -128,7 +135,11 @@ export const Code = ({
               highlight.includes(i + 1) ? "hl" : dim.includes(i + 1) ? "tk-dim" : ""
             }
           >
-            {tokenize(l)}
+            {markRe
+              ? l.split(markRe).map((part, j) =>
+                  j % 2 === 1 ? <span key={`m${j}`} className="tk-mark">{part}</span> : <Fragment key={j}>{tokenize(part)}</Fragment>,
+                )
+              : tokenize(l)}
             {"\n"}
           </span>
         ))}
