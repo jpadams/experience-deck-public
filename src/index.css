@@ -548,3 +548,37 @@ code, pre, kbd { font-family: var(--font-mono); }
 .aip-pre .tk-num { color: #a06c1a; }
 .aip-pre .tk-ty { color: #b9791d; }
 .aip-arrow { align-self: center; font-size: 18px; line-height: 1; color: var(--fg-tertiary); padding: 3px 0; }
+
+/* ── EKL: Context Engine six-layer ontology ─────────────────────── */
+.ce-stack { display: flex; flex-direction: column; gap: 10px; flex: 0 0 980px; }
+.ce-group { display: flex; gap: 16px; align-items: stretch; transition: opacity 340ms ease; }
+.ce-group[data-dim="true"] { opacity: 0.28; }
+.ce-bracket {
+  flex: 0 0 210px; width: 210px; box-sizing: border-box; border-left: 5px solid var(--teal); padding: 6px 0 6px 14px;
+  display: flex; flex-direction: column; justify-content: center;
+  font-family: var(--font-display); font-weight: 800; font-size: 18px; color: var(--teal); text-transform: uppercase; letter-spacing: 0;
+}
+.ce-bracket span { font-family: var(--font-sans); font-weight: 500; font-size: 15px; color: var(--fg-tertiary); text-transform: none; letter-spacing: 0; margin-top: 4px; }
+.ce-group.learn .ce-bracket { border-color: var(--green); color: var(--green-ink); }
+.ce-layers { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+.ce-layer {
+  display: flex; align-items: center; gap: 16px; height: 62px; padding: 0 20px;
+  border-radius: 10px; background: var(--navy); color: #fff;
+}
+.ce-layer .n { font-family: var(--font-display); font-weight: 800; font-size: 26px; color: var(--cyan); width: 26px; }
+.ce-layer .t { font-weight: 700; font-size: 22px; white-space: nowrap; }
+.ce-layer .d { font-size: 16px; white-space: nowrap; opacity: 0.75; margin-left: auto; text-align: right; }
+.ce-layer .demo { font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; background: var(--yellow); color: var(--navy); border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.ce-guard {
+  margin-top: 4px; height: 50px; border-radius: 10px; border: 2px dashed var(--teal);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 20px; color: var(--teal); letter-spacing: 0.08em; text-transform: uppercase;
+}
+.ce-side { flex: 1; display: flex; flex-direction: column; gap: 16px; justify-content: center; min-width: 0; }
+.ce-caps { counter-reset: cap; }
+.ce-caps .card h3 .k { color: var(--fg-tertiary); font-weight: 600; margin-right: 8px; }
+.ce-map { width: 100%; border-collapse: collapse; font-size: 20px; }
+.ce-map th { text-align: left; font-size: 15px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--fg-tertiary); padding: 0 14px 10px; border-bottom: 2px solid var(--fg-border); }
+.ce-map td { padding: 14px; border-bottom: 1px solid var(--fg-border); vertical-align: top; line-height: 1.35; }
+.ce-map td:first-child { font-weight: 700; color: var(--teal); width: 300px; }
+.ce-map td.lay { width: 150px; color: var(--fg-tertiary); font-weight: 600; }

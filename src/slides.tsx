@@ -19,7 +19,6 @@ import { Compile } from "./diagrams/Compile";
 import { LoopVsPlan } from "./diagrams/LoopVsPlan";
 import { ExposureCompile } from "./diagrams/ExposureCompile";
 import desirePath from "./assets/desire-path.jpg";
-import devoxxLogo from "./assets/devoxx-white.svg";
 
 const centered: React.CSSProperties = {
   display: "flex",
@@ -1148,6 +1147,11 @@ const ClosingSlide = () => (
 // ── 22. Thanks / further reading ─────────────────────────────────────
 const REFS: { href: string; label: string; desc: string }[] = [
   {
+    href: "https://neo4j.com/blog/news/neo4j-context-engine/",
+    label: "neo4j.com/blog/news/neo4j-context-engine",
+    desc: "Neo4j Context Engine: six-layer business ontology, context runtime, memory and learning.",
+  },
+  {
     href: "https://neo4j.com/blog/agentic-ai/enterprise-knowledge-layer/",
     label: "neo4j.com/blog/agentic-ai/enterprise-knowledge-layer",
     desc: "The enterprise knowledge layer: ontology, data, and memory as decision traces.",
@@ -1223,20 +1227,6 @@ const REFS: { href: string; label: string; desc: string }[] = [
     desc: "Inducing reusable workflows from trajectories.",
   },
 ];
-// ── Thank you: Neo4j ♥ Devoxx ───────────────────────────────────────
-const ThankYouSlide = () => (
-  <Slide tone="navy" blobs={false} footer={false}>
-    <div className="grow" style={{ ...centered, flexDirection: "column", gap: 56 }}>
-      <h1 style={{ margin: 0, fontSize: 120 }}>Thank you!</h1>
-      <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
-        <Logo height={64} />
-        <span style={{ fontSize: 60, lineHeight: 1 }} aria-label="loves">❤️</span>
-        <img src={devoxxLogo} alt="Devoxx" style={{ height: 50, display: "block" }} />
-      </div>
-    </div>
-  </Slide>
-);
-
 const ThanksSlide = () => (
   <Slide kicker="FURTHER READING">
     <h2>Thanks</h2>
@@ -1256,42 +1246,267 @@ const ThanksSlide = () => (
   </Slide>
 );
 
+// ═══════════════════════════════════════════════════════════════════
+// EKL — THE ENTERPRISE KNOWLEDGE LAYER / CONTEXT ENGINE
+// Points from "Neo4j Context Engine" (neo4j.com/blog/news/neo4j-context-engine),
+// illustrated with the Devoxx scenarios.
+// ═══════════════════════════════════════════════════════════════════
+
+// ── EKL 1. Title ─────────────────────────────────────────────────────
+const EklTitleSlide = () => (
+  <Slide tone="navy">
+    <Logo height={44} />
+    <h1>Agents Need to Know How Your Business Works</h1>
+    <p className="lead" style={{ maxWidth: 1200, fontSize: 46 }}>
+      The enterprise knowledge layer, in three scenarios.
+    </p>
+    <p className="small byline" style={{ marginTop: 8, fontSize: 42 }}>
+      Jeremy Adams · Neo4j
+    </p>
+  </Slide>
+);
+
+// ── EKL 2. The agent knowledge problem ───────────────────────────────
+const AgentProblemSlide = () => (
+  <Slide kicker="THE AGENT KNOWLEDGE PROBLEM">
+    <h2>Agents are a new kind of data consumer.</h2>
+    <div className="row">
+      <div className="col" style={{ gap: 18 }}>
+        <p className="lead">
+          Applications understand data through code. People understand it
+          through experience. An agent arrives with <em>neither</em>.
+        </p>
+        <p className="small muted">
+          And the knowledge it needs is spread across clouds, platforms and
+          vendors, in data it may or may not be allowed to read.
+        </p>
+      </div>
+      <div className="col" style={{ gap: 18 }}>
+        <div className="card accent">
+          <h3>"Customer" to Marketing</h3>
+          <p className="small">Anyone we can reach: leads, trials, accounts.</p>
+        </div>
+        <div className="card bad">
+          <h3>"Customer" to Finance</h3>
+          <p className="small">An entity under contract with an invoice we can collect.</p>
+        </div>
+      </div>
+    </div>
+    <Frag at={1}>
+      <p className="claim" style={{ fontSize: 46 }}>
+        Agents can't act reliably at scale if they don't understand{" "}
+        <em>how your organization works.</em>
+      </p>
+    </Frag>
+  </Slide>
+);
+
+// ── EKL 3. Three capabilities ────────────────────────────────────────
+const CAPS = [
+  { k: "Understand", v: "Business concepts, and how data entities relate to one another.", demo: "Scenario 1 · account exposure" },
+  { k: "Find", v: "The right data across clouds, platforms and vendors, limited to what the agent is authorized to use.", demo: "Scenario 2 · credit limit" },
+  { k: "Learn", v: "From every decision, so agents get better with use.", demo: "Scenario 3 · trajectories" },
+];
+const CapsSlide = () => (
+  <Slide tone="teal" blobs={false} kicker="NEO4J CONTEXT ENGINE">
+    <div className="grow" style={{ ...centered, flexDirection: "column", alignItems: "flex-start", gap: 26 }}>
+      <p className="claim" style={{ maxWidth: 1400 }}>
+        Answers that are <em>governed</em> and <em>explainable</em>, with the
+        LLM and agent framework you already use.
+      </p>
+      <Frag at={1}>
+        <div className="row tight thesis-pillars">
+          {CAPS.map((c) => (
+            <div key={c.k} className="thesis-pillar">
+              <h3>{c.k}</h3>
+              <p>{c.v}</p>
+              <p style={{ marginTop: 10, fontSize: 17, opacity: 0.7 }}>{c.demo}</p>
+            </div>
+          ))}
+        </div>
+      </Frag>
+    </div>
+  </Slide>
+);
+
+// ── EKL 4. Six-layer business ontology ───────────────────────────────
+const CE_GROUPS = [
+  {
+    key: "understand", title: "Understand", sub: "rules and terminology",
+    layers: [
+      { n: 1, t: "Business processes & organization", d: "who does what, and in what order", demo: "Scenario 1" },
+      { n: 2, t: "Domain ontology", d: "what the words mean", demo: "Scenario 1" },
+    ],
+  },
+  {
+    key: "connect", title: "Connect", sub: "what's usable, where, how",
+    layers: [
+      { n: 3, t: "Data products", d: "what data is usable", demo: "Scenario 2" },
+      { n: 4, t: "Physical systems", d: "where it lives", demo: "Scenario 2" },
+      { n: 5, t: "Tools & integration", d: "how to reach it", demo: "Scenario 1" },
+    ],
+  },
+  {
+    key: "learn", title: "Learn", sub: "gets better with use",
+    layers: [{ n: 6, t: "Runtime knowledge", d: "past decisions and actions", demo: "Scenario 3" }],
+  },
+];
+const SixLayerSlide = () => {
+  const step = useStep();
+  const focus = step === 0 ? null : CE_GROUPS[step - 1].key;
+  return (
+    <Slide kicker="ONE ONTOLOGY, SIX LAYERS" className="wide">
+      <h2>A business ontology for agents, enforced in the graph.</h2>
+      <div className="kl-row">
+        <div className="ce-stack">
+          {CE_GROUPS.map((g) => (
+            <div key={g.key} className={`ce-group ${g.key}`} data-dim={focus && focus !== g.key ? "true" : "false"}>
+              <div className="ce-bracket">
+                {g.title}
+                <span>{g.sub}</span>
+              </div>
+              <div className="ce-layers">
+                {g.layers.map((l) => (
+                  <div key={l.n} className="ce-layer">
+                    <span className="n">{l.n}</span>
+                    <span className="t">{l.t}</span>
+                    <span className="d">{l.d}</span>
+                    {focus === g.key ? <span className="demo">{l.demo}</span> : null}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+          <div className="ce-guard">One set of guardrails across all six</div>
+        </div>
+        <div className="ce-side">
+          <p className="lead" style={{ fontSize: 30 }}>
+            Layers 1–2 say what the business means. Layers 3–5 tie that
+            meaning to data an agent can actually reach. Layer 6 remembers what
+            happened, so the next run starts ahead.
+          </p>
+          {step === 0 ? <p className="tiny muted">→ press to walk the layers</p> : null}
+        </div>
+      </div>
+    </Slide>
+  );
+};
+
+// ── EKL scenario dividers ────────────────────────────────────────────
+const ScenarioSlide = ({ n, cap, line, sub }: { n: number; cap: string; line: string; sub: string }) => (
+  <Slide tone="cream" className="statement" kicker={`SCENARIO ${n} · ${cap}`}>
+    <p className="lead">{line}</p>
+    <p className="small muted" style={{ marginTop: 18, fontSize: 24, maxWidth: 1200 }}>{sub}</p>
+  </Slide>
+);
+
+// ── EKL 5. Core components → what you just saw ───────────────────────
+const COMPONENTS = [
+  { c: "Business Ontology for Agents", lay: "Layers 1–5", what: "A graph model the enterprise defines, stores and enforces in Neo4j.", saw: "Scenario 1: an operation REQUIRES concepts; one edge recompiled the agent." },
+  { c: "Context Build & Runtime", lay: "Layers 3–5", what: "Reaches enterprise data where it lives, limited to what the agent is authorized to use. GraphRAG, not vector-only.", saw: "Scenario 1: CI blocked SecurityRead. Scenario 2: ten named Cypher retrievals, zero tool calls." },
+  { c: "Memory & Learning", lay: "Layer 6", what: "Short-term, long-term and reasoning memory in the same graph as business meaning. Decisions and their paths are tracked.", saw: "Scenario 3: sessions overlaid into a tree; the worn path became the skill." },
+  { c: "Context Studio", lay: "All six", what: "One control plane for managing and governing the ontology.", saw: "Where the security team's pull request would land." },
+];
+const ComponentsSlide = () => (
+  <Slide kicker="WHAT YOU JUST SAW" className="wide">
+    <h2>Four components, three scenarios.</h2>
+    <table className="ce-map">
+      <thead>
+        <tr><th>Component</th><th>Layers</th><th>What it does</th><th>Where it showed up</th></tr>
+      </thead>
+      <tbody>
+        {COMPONENTS.map((r) => (
+          <tr key={r.c}>
+            <td>{r.c}</td>
+            <td className="lay">{r.lay}</td>
+            <td>{r.what}</td>
+            <td>{r.saw}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p className="tiny muted" style={{ marginTop: "auto" }}>
+      Neo4j Context Engine is in private preview as part of the Neo4j Graph
+      Intelligence Platform. The scenarios are illustrations of each layer,
+      built for Devoxx, not product screenshots.
+    </p>
+  </Slide>
+);
+
+// ── EKL 6. Closing ───────────────────────────────────────────────────
+const EklClosingSlide = () => (
+  <Slide tone="teal" blobs={false} kicker="THE LESSON">
+    <div className="grow" style={{ ...centered, flexDirection: "column", alignItems: "flex-start", gap: 40 }}>
+      <p className="claim" style={{ maxWidth: 1460, fontSize: 68 }}>
+        Teach the agent how the business works <em>once</em>, in the graph.
+      </p>
+      <p className="lead" style={{ fontSize: 36, maxWidth: 1460 }}>
+        Meaning it can query, data it is allowed to reach, and a memory of
+        what worked. Then put what it learns back in code.
+      </p>
+      <p className="small" style={{ fontSize: 24, opacity: 0.85 }}>
+        Design partners: neo4j.com/product/context-engine
+      </p>
+    </div>
+  </Slide>
+);
+
+const EklThankYouSlide = () => (
+  <Slide tone="navy" blobs={false} footer={false}>
+    <div className="grow" style={{ ...centered, flexDirection: "column", gap: 56 }}>
+      <h1 style={{ margin: 0, fontSize: 120 }}>Thank you!</h1>
+      <Logo height={64} />
+    </div>
+  </Slide>
+);
+
 export const slides: SlideDef[] = [
-  // Act 1 — the flood
-  { render: () => <TitleSlide /> },
+  // Act 1 — the problem
+  { render: () => <EklTitleSlide /> },
   { steps: 2, render: () => <AmnesiaSlide /> },
-  { render: () => <TraceSlide /> },
-  { steps: 1, render: () => <ColdOpenSlide /> },
+  { steps: 1, render: () => <AgentProblemSlide /> },
   { steps: 2, render: () => <StoreItAllSlide /> },
-  { steps: 1, render: () => <ErrorSlide /> },
-  { steps: 1, render: () => <ThesisSlide /> },
-  // Act 2 — store it as structure
-  { steps: 1, render: () => <SpectrumSlide /> },
-  { steps: 1, render: () => <ContextGraphSlide /> },
-  { steps: 1, render: () => <GraphSlide /> },
-  // Act 3 — distill it into skills
-  { render: () => <MemorySkillsDividerSlide /> },
-  { steps: 1, render: () => <SearchPruneSlide /> },
-  { steps: 1, render: () => <ForkTreeSlide /> },
-  { render: () => <LoopVsPlanSlide /> },
-  { steps: 2, render: () => <DeterministicSlide /> },
-  { steps: 1, render: () => <LoopSlide /> },
-  { steps: 1, render: () => <FrozenSlide /> },
-  // Close — the claim
-  { steps: 1, render: () => <SourceCodeSlide /> },
+  { steps: 1, render: () => <CapsSlide /> },
+  { steps: 3, render: () => <SixLayerSlide /> },
+  // Scenario 1 — understand (layers 1, 2, 5 + guardrails)
+  { render: () => <ScenarioSlide n={1} cap="UNDERSTAND" line="The ontology governs. The agent is derived from it." sub="Layers 1, 2 and 5: an operation requires business concepts, concepts map to capabilities, capabilities to MCP tools. Guardrails come along for free." /> },
   { steps: 1, render: () => <DemoCompileSlide /> },
   { render: () => <DemoCodeSlide /> },
   { steps: 2, render: () => <DemoEdgeSlide /> },
   { render: () => <DemoGroundSlide /> },
-  { render: () => <KnowledgeLayerSlide /> },
-  { render: () => <ClosingSlide /> },
-  { render: () => <ThankYouSlide /> },
-  // Backup — past Thanks, for Q&A or a longer slot
+  // Scenario 2 — find (layers 3–5)
+  { render: () => <ScenarioSlide n={2} cap="FIND" line="When the graph knows which context a task needs, retrieval is a query." sub="Layers 3–5: named, parameterized Cypher over the data products the agent may read. The model only gets the judgment call." /> },
+  { render: () => <LoopVsPlanSlide /> },
+  { steps: 2, render: () => <DeterministicSlide /> },
+  // Scenario 3 — learn (layer 6)
+  { render: () => <ScenarioSlide n={3} cap="LEARN" line="Memory tells you what happened. Skills tell you what to do." sub="Layer 6: short-term, long-term and reasoning memory in the same graph as the business meaning, so decisions and their paths can be traced and distilled." /> },
+  { steps: 1, render: () => <ContextGraphSlide /> },
+  { steps: 1, render: () => <ForkTreeSlide /> },
+  { steps: 1, render: () => <LoopSlide /> },
+  { steps: 1, render: () => <FrozenSlide /> },
+  // Close
+  { render: () => <ComponentsSlide /> },
+  { render: () => <EklClosingSlide /> },
+  { render: () => <EklThankYouSlide /> },
+  // Backup — for Q&A or a longer slot
   { render: () => <ThanksSlide /> },
-  { render: () => <CounterTransitionSlide /> },
+  { render: () => <KnowledgeLayerSlide /> },
+  { steps: 1, render: () => <SourceCodeSlide /> },
+  { steps: 1, render: () => <ErrorSlide /> },
   { steps: 2, render: () => <GatesSlide /> },
   { steps: 1, render: () => <ProvenanceSlide /> },
+  { steps: 1, render: () => <SpectrumSlide /> },
+  { steps: 1, render: () => <GraphSlide /> },
   { steps: 1, render: () => <EndUpSlide /> },
+  // Devoxx-only slides, kept for reuse
+  { render: () => <TitleSlide /> },
+  { steps: 1, render: () => <ColdOpenSlide /> },
+  { render: () => <TraceSlide /> },
+  { steps: 1, render: () => <ThesisSlide /> },
+  { render: () => <MemorySkillsDividerSlide /> },
+  { steps: 1, render: () => <SearchPruneSlide /> },
   { steps: 1, render: () => <LadderSlide /> },
   { steps: 1, render: () => <ConsolidationSlide /> },
+  { render: () => <CounterTransitionSlide /> },
+  { render: () => <ClosingSlide /> },
 ];
