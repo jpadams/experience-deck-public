@@ -355,8 +355,9 @@ const FindingsSlide = () => (
       ))}
     </div>
     <p className="small muted">
-      The fan-out in demo 1 retrieved every row behind these findings, and
-      found none of them. It had the data. It didn't have the joins.
+      The fan-out in demo 1 retrieved every row behind the first two, and
+      found neither: it had the data, not the joins. The third it couldn't
+      have found at all; no MCP server knows who signs.
     </p>
     </div>
   </Slide>
