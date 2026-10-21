@@ -78,15 +78,19 @@ if (VIDEO !== "none") {
   }
 }
 
-// ── Slide order and step counts, from the `slides` array in src/slides.tsx ──
-const src = readFileSync(resolve(root, "src/slides.tsx"), "utf8");
+// ── Slide order and step counts, from the `slides` array the app renders ──
+// App.tsx picks the deck (`import { slides } from "./mcpcon"`); read that file.
+const app = readFileSync(resolve(root, "src/App.tsx"), "utf8");
+const deckFile = `src/${/import\s*\{\s*slides\s*\}\s*from\s*"\.\/([\w/-]+)"/.exec(app)?.[1] ?? "slides"}.tsx`;
+const src = readFileSync(resolve(root, deckFile), "utf8");
 const block = src.slice(src.indexOf("export const slides"));
-const defs = [...block.matchAll(/\{\s*(?:steps:\s*(\d+),\s*)?render:\s*\(\)\s*=>\s*<(\w+)\s*\/>\s*\}/g)].map((m) => ({
+// Props are allowed (`<ScenarioSlide n={1} … />`) so every entry is counted.
+const defs = [...block.matchAll(/\{\s*(?:steps:\s*(\d+),\s*)?render:\s*\(\)\s*=>\s*<(\w+)[^>]*\/>\s*\}/g)].map((m) => ({
   name: m[2],
   steps: Number(m[1] ?? 0),
 }));
 if (!defs.length) {
-  console.error("Could not read the slides array from src/slides.tsx");
+  console.error(`Could not read the slides array from ${deckFile}`);
   process.exit(1);
 }
 

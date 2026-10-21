@@ -52,7 +52,7 @@ export const Slide = ({
           <span className="footer-brand">
             <Logo height={18} />
           </span>
-          <span>The Enterprise Knowledge Layer</span>
+          <span>Beyond MCP · The Enterprise Knowledge Layer</span>
         </div>
       ) : null}
     </section>

@@ -1,0 +1,188 @@
+/* ── Beyond MCP (AGNTCon + MCPCon NA) ─────────────────────────────────
+   Components for src/mcpcon.tsx. Tokens come from index.css. */
+
+/* Demo cue: the command to run, bottom-right, quiet. */
+.slide .demo-cue { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; bottom: -46px; margin: 0; font-family: var(--font-mono); font-size: 15px; }
+.slide .slide-body { position: relative; }
+
+/* ── Server fan-out ───────────────────────────────────────────────── */
+.fan { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 0; }
+.fan-agent {
+  display: flex; align-items: center; gap: 16px; padding: 12px 24px;
+  border: 2px solid var(--navy); border-radius: 14px; background: var(--bg);
+  font-weight: 700; font-size: 24px; color: var(--navy);
+}
+.fan-bot { font-family: var(--font-mono); font-size: 18px; background: var(--navy); color: var(--cyan); border-radius: 8px; padding: 4px 8px; }
+.fan-q { font-weight: 400; font-size: 22px; color: var(--fg-secondary); }
+.fan-wire { width: 3px; height: 34px; background: var(--navy); }
+.fan-band {
+  width: 100%; height: 58px; border-radius: 12px;
+  background: linear-gradient(90deg, #e6fbfc, var(--cyan)); color: var(--navy);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--font-display); font-weight: 800; font-size: 30px; letter-spacing: 0.08em;
+}
+.fan-tiles { width: 100%; display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; }
+.fan-tile {
+  position: relative; margin-top: 34px; min-height: 132px; padding: 14px 14px 12px;
+  border: 2px solid var(--fg-border); border-radius: 12px; background: var(--bg);
+  display: flex; flex-direction: column; gap: 2px;
+  transition: border-color 300ms ease, opacity 300ms ease, background 300ms ease;
+}
+.fan-stem { position: absolute; left: 50%; top: -36px; width: 2px; height: 34px; background: var(--fg-border); }
+.fan-tile b { font-size: 23px; color: var(--fg); }
+.fan-tile .d { font-size: 17px; color: var(--fg-tertiary); }
+.fan-tile .n { font-family: var(--font-mono); font-size: 14px; color: var(--fg-tertiary); margin-top: auto; padding-top: 6px; }
+.fan-tile .note { font-size: 15px; font-weight: 600; line-height: 1.25; }
+.fan-tile.unknown b::after { content: " ?"; color: var(--teal); }
+.fan-tile.hit { border-color: var(--teal); background: rgba(10, 97, 144, 0.06); }
+.fan-tile.hit .fan-stem { background: var(--teal); }
+.fan-tile.flag { border-color: var(--coral); background: rgba(212, 51, 0, 0.06); }
+.fan-tile.flag .fan-stem { background: var(--coral); }
+.fan-tile.flag .note { color: var(--coral); }
+.fan-tile.partial { border-color: var(--teal); background: rgba(10, 97, 144, 0.06); }
+.fan-tile.partial .fan-stem { background: var(--teal); }
+.fan-tile.partial .note { color: var(--coral); }
+.fan-tile.skip { border-style: dashed; opacity: 0.55; }
+.fan-tile.skip .note { color: var(--fg-tertiary); }
+
+/* ── Exposure decomposition ───────────────────────────────────────── */
+.concept-row { display: flex; gap: 22px; align-items: stretch; }
+.concept-root {
+  flex: 0 0 200px; border-radius: 14px; background: var(--navy); color: #fff;
+  display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 20px;
+}
+.concept-root .tag { color: var(--cyan); }
+.concept-root b { font-family: var(--font-display); font-size: 34px; }
+.concept-root span:last-child { font-size: 18px; color: rgba(255, 255, 255, 0.7); }
+.concept-grid { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.concept {
+  border: 2px solid var(--teal2); border-radius: 12px; padding: 16px 16px 14px;
+  display: flex; flex-direction: column; gap: 8px; background: rgba(76, 153, 164, 0.06);
+}
+.concept b { font-size: 22px; line-height: 1.2; color: var(--fg); }
+.concept .v { font-size: 18px; line-height: 1.35; color: var(--fg-secondary); }
+.concept .sys {
+  margin-top: auto; align-self: flex-start; font-family: var(--font-mono); font-size: 14px;
+  padding: 3px 8px; border-radius: 6px; background: var(--bg-muted); color: var(--ink-2);
+}
+.card.compact-note { flex: 0 0 470px; padding: 16px 20px; }
+.card.compact-note h3 { font-size: 22px; }
+
+/* ── Scoreboards ──────────────────────────────────────────────────── */
+.score-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.score-row > div {
+  border-top: 4px solid var(--teal); padding: 10px 4px 0;
+  display: flex; flex-direction: column; gap: 2px;
+}
+.score-row b { font-family: var(--font-display); font-size: 44px; line-height: 1.05; color: var(--navy); }
+.score-row span { font-size: 18px; color: var(--fg-secondary); }
+.score-row > .bad { border-top-color: var(--coral); }
+.score-row > .bad b { color: var(--coral); }
+.score-row > .good { border-top-color: var(--green); }
+.score-row > .good b { color: var(--green-ink); }
+.score-row.big { margin-top: 40px; }
+.score-row.big b { font-size: 84px; }
+.score-row.big span { font-size: 22px; }
+
+.score-table td { font-size: 19px; padding: 10px 14px; }
+.score-table td:first-child { width: 280px; }
+.score-table td.bad { color: var(--coral); }
+.score-table td.mem { color: #8a2c9c; font-weight: 600; }
+
+/* ── The missing layer ────────────────────────────────────────────── */
+.stack { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.stack-pill {
+  align-self: center; padding: 10px 26px; border-radius: 999px;
+  border: 2px solid var(--navy); color: var(--navy); font-weight: 600; font-size: 22px;
+}
+.stack-pill.mcp { border-color: var(--fg-border); color: var(--fg-secondary); font-weight: 500; font-size: 20px; }
+.stack-arrow { align-self: center; font-size: 26px; color: var(--fg-tertiary); line-height: 1; }
+.stack-arrow span { font-size: 18px; margin-left: 8px; vertical-align: middle; }
+.stack-layer {
+  border-radius: 18px; background: var(--navy); padding: 18px 22px 22px;
+  display: flex; flex-direction: column; gap: 14px;
+}
+.stack-name { font-family: var(--font-display); font-weight: 800; font-size: 30px; color: var(--cyan); letter-spacing: 0.02em; }
+.stack-steps { display: flex; align-items: stretch; gap: 8px; }
+.stack-step {
+  flex: 1; border-radius: 10px; background: var(--navy-deep); padding: 12px 12px 14px;
+  display: flex; flex-direction: column; gap: 4px;
+}
+.stack-step b { color: #fff; font-size: 20px; line-height: 1.2; }
+.stack-step span { color: rgba(255, 255, 255, 0.7); font-size: 16px; line-height: 1.3; }
+.stack-step-arrow { align-self: center; color: var(--cyan); font-size: 20px; }
+
+/* ── Eight steps ──────────────────────────────────────────────────── */
+.slide ol.eight {
+  list-style: none; padding: 0; margin: 0;
+  display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(4, auto);
+  gap: 12px 40px;
+}
+.slide ol.eight li {
+  display: grid; grid-template-columns: 44px 150px 1fr; align-items: baseline; gap: 12px;
+  padding: 12px 16px; border-radius: 12px; border: 1px solid var(--fg-border); background: var(--bg);
+  font-size: 21px; line-height: 1.35;
+}
+.slide ol.eight li .n { font-family: var(--font-display); font-weight: 800; font-size: 26px; color: var(--teal); }
+.slide ol.eight li b { font-size: 21px; color: var(--fg); text-transform: uppercase; letter-spacing: 0.06em; font-size: 18px; }
+.slide ol.eight li .v { color: var(--fg-secondary); font-size: 20px; }
+.slide ol.eight li.judge { border-color: var(--amber); background: rgba(255, 168, 2, 0.07); }
+
+/* ── Recurring line on teal ───────────────────────────────────────── */
+.slide .lead.recurring { font-size: 34px; max-width: 1350px; }
+
+/* ── Operating structure route ────────────────────────────────────── */
+.route { flex: 0 0 640px; display: flex; flex-direction: column; align-items: flex-start; }
+.route-node {
+  width: 100%; border-radius: 12px; padding: 12px 18px; display: flex; flex-direction: column; gap: 3px;
+  border: 2px solid var(--teal2); background: var(--bg);
+}
+.route-node b { font-size: 22px; color: var(--fg); }
+.route-node span { font-size: 18px; color: var(--fg-secondary); }
+.route-node i { font-style: normal; font-weight: 600; color: var(--fg-tertiary); }
+.route-node.entity { width: auto; background: var(--navy); border-color: var(--navy); color: #fff; font-weight: 700; font-size: 20px; }
+.route-node.signs { border-color: var(--green); background: rgba(111, 166, 70, 0.08); box-shadow: 0 0 0 4px rgba(111, 166, 70, 0.14); }
+.route-node.signs i { color: var(--green-ink); }
+.route-node .ghost { color: var(--fg-tertiary); text-decoration: line-through; text-decoration-thickness: 1px; font-size: 16px; }
+.route-node.dim { opacity: 0.5; }
+.route-edge {
+  margin-left: 28px; padding: 6px 0 6px 18px; border-left: 3px solid var(--teal2);
+  font-family: var(--font-mono); font-size: 14px; color: var(--teal);
+}
+.slide ul.org-points { gap: 12px; }
+.slide ul.org-points li { font-size: 21px; line-height: 1.4; }
+
+/* ── Production-ready pillars ─────────────────────────────────────── */
+.row.pillars4 .card.compact { padding: 18px 20px; gap: 8px; }
+.row.pillars4 .card.compact h3 { font-size: 26px; }
+.row.pillars4 .card.compact p { font-size: 19px; line-height: 1.4; }
+
+/* ── EKL tools ────────────────────────────────────────────────────── */
+.tool-row { display: grid; grid-template-columns: 250px 1fr; gap: 14px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid var(--fg-border); }
+.slide .tool-row code:not(pre code) { font-size: 18px; justify-self: start; }
+.tool-row span { font-size: 19px; line-height: 1.35; color: var(--fg-secondary); }
+
+/* ── The shift ────────────────────────────────────────────────────── */
+.shift { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+.shift-label { font-size: 18px !important; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-tertiary) !important; font-weight: 600; }
+.shift > .frag { display: flex; flex-direction: column; gap: 14px; margin-top: 20px; }
+.shift-row { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+.shift-row span {
+  padding: 18px 28px; border-radius: 14px; border: 2px solid var(--fg-border);
+  font-size: 34px; font-weight: 600; color: var(--fg-secondary);
+}
+.shift-row i { font-style: normal; font-size: 30px; color: var(--fg-tertiary); }
+.shift-row.next span { border-color: var(--navy); color: var(--navy); }
+.shift-row.next span.ekl { background: var(--navy); color: var(--cyan); border-color: var(--navy); }
+
+/* Sparse slides: centre the content block in the space under the title. */
+.grow.vcenter { display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+.row.findings .card.gate { padding: 26px 28px 24px; gap: 10px; }
+.row.findings .card.gate h3 { font-size: 30px; }
+.row.findings .card.gate p.small { font-size: 22px; line-height: 1.45; }
+.row.findings .card.gate .gate-line { font-size: 18px; }
+.row.pillars4 .card.compact { padding: 24px 24px 26px; gap: 12px; }
+.row.pillars4 .card.compact h3 { font-size: 30px; }
+.row.pillars4 .card.compact p { font-size: 22px; line-height: 1.45; }
+/* Context Engine stack: the Syne bracket labels need the room. */
+.slide .ce-bracket { flex: 0 0 236px; width: 236px; font-size: 17px; letter-spacing: 0; }

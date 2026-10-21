@@ -92,7 +92,7 @@ const TraceSlide = () => (
 );
 
 // ── 5. The question / Nothing. ───────────────────────────────────────
-const AmnesiaSlide = () => (
+export const AmnesiaSlide = () => (
   <Slide tone="teal" blobs={false} kicker="THE QUESTION">
     <div className="grow" style={{ ...centered, flexDirection: "column", alignItems: "flex-start", gap: 30 }}>
       <p className="claim" style={{ maxWidth: 1250 }}>
@@ -564,7 +564,7 @@ const SourceCodeSlide = () => (
 );
 
 // ── 23a. Demo: the graph governs, the compiler derives ──────────────
-const DemoCompileSlide = () => {
+export const DemoCompileSlide = () => {
   const step = useStep();
   return (
     <Slide kicker="DEMO: SHOW AND TELL" className="wide">
@@ -611,7 +611,7 @@ public interface ServiceOwnership {
     List<String> call();
 }
 `;
-const DemoCodeSlide = () => (
+export const DemoCodeSlide = () => (
   <Slide kicker="SHOW AND TELL" className="wide">
     <h2>A graph path selects it. An edge becomes an annotation.</h2>
     <div className="row tight" style={{ alignItems: "flex-start", gap: 28 }}>
@@ -631,7 +631,7 @@ const DemoCodeSlide = () => (
 );
 
 // ── 23b. Demo: one edge ─────────────────────────────────────────────
-const DemoEdgeSlide = () => {
+export const DemoEdgeSlide = () => {
   const step = useStep();
   return (
     <Slide kicker="ONE EDGE" className="wide">
@@ -688,7 +688,7 @@ private static final SkillLoader LOADER = SkillLoader.builder()
          "46f73d5bb9e2dd053e553a6b61bd6ae36812a284c9bd7e503d2bdd5d41cf6e12")
     .build();
 `;
-const DemoGroundSlide = () => (
+export const DemoGroundSlide = () => (
   <Slide kicker="ONE EDGE" className="wide">
     <h2>What the edge asked for, and what it brought with it.</h2>
     <div className="row tight gv-code" style={{ alignItems: "flex-start", gap: 28 }}>
@@ -716,7 +716,7 @@ const KL_COLS = [
   { key: "data", title: "Data", items: ["Reference", "Domain", "Virtual graphs"] },
   { key: "mem", title: "Memory", items: ["Long & short term", "Procedural", "Context graph"] },
 ];
-const KnowledgeLayerSlide = () => {
+export const KnowledgeLayerSlide = () => {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const memRef = useRef<HTMLDivElement | null>(null);
   const boxRef = useRef<HTMLDivElement | null>(null);
@@ -841,7 +841,7 @@ const GraphSlide = () => (
 );
 
 // ── 18. Neo4j's own framing ──────────────────────────────────────────
-const ContextGraphSlide = () => (
+export const ContextGraphSlide = () => (
   <Slide kicker="NEO4J'S TAKE" className="wide">
     <h2>A context graph is three memories in one graph</h2>
     <div className="grow" style={centered}>
@@ -870,7 +870,7 @@ const ContextGraphSlide = () => (
 );
 
 // ── 18a. Demo cue: tools in a loop vs code plus a classifier ────────
-const LoopVsPlanSlide = () => (
+export const LoopVsPlanSlide = () => (
   <Slide kicker="DEMO: TOOLS IN A LOOP VS. CODE + CLASSIFIER" className="wide">
     <h2>Same question, two architectures.</h2>
     <div className="grow" style={{ ...centered, alignItems: "flex-start" }}>
@@ -924,7 +924,7 @@ else: escalate(claude, same_evidence)                // a human tier sits above`
   },
 ];
 
-const DeterministicSlide = () => {
+export const DeterministicSlide = () => {
   const step = useStep();
   const code = step === 0;
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -1267,7 +1267,7 @@ const EklTitleSlide = () => (
 );
 
 // ── EKL 2. The agent knowledge problem ───────────────────────────────
-const AgentProblemSlide = () => (
+export const AgentProblemSlide = () => (
   <Slide kicker="THE AGENT KNOWLEDGE PROBLEM">
     <h2>Agents are a new kind of data consumer.</h2>
     <div className="row">
