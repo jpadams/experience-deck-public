@@ -14,12 +14,13 @@ import {
   KnowledgeLayerSlide,
   LoopVsPlanSlide,
 } from "./slides";
-import exposureTwoWays from "./assets/exposure-two-ways.png";
+import nodesQr from "./assets/nodes-qr.svg";
+import exposureTwoWays from "./assets/exposure-two-ways-key.png";
 import "./mcpcon.css";
 
 // ═══════════════════════════════════════════════════════════════════
 // Beyond MCP: Building an Enterprise Knowledge Layer for Production AI
-// Agents. AGNTCon + MCPCon North America, 22 Oct 2026, 25 minutes.
+// Agents. AGNTCon + MCPCon North America, 22 Oct 2026, 20 minutes.
 //
 // Paced by the demo's RUNBOOK.md (~/src/agntcon-mcpcon): slides carry the
 // argument between three live runs. Every number on these slides comes from
@@ -29,7 +30,7 @@ import "./mcpcon.css";
 
 const QUESTION = "What's our exposure to Acme Corp?";
 
-/** The recurring line. Said at minute 1, 12 and 24. */
+/** The recurring line. Said at minute 1, 11 and 19. */
 const RecurringLine = ({ className = "lead" }: { className?: string }) => (
   <p className={className}>
     MCP answers <em>how</em> an agent interacts with enterprise systems. The
@@ -90,7 +91,7 @@ const ServerFan = ({ mode, label = "MCP" }: { mode: keyof typeof FATES; label?: 
 );
 
 // ═══════════════════════════════════════════════════════════════════
-// 0:00 – 3:00 · THE PROBLEM
+// 0:00 – 4:00 · THE PROBLEM
 // ═══════════════════════════════════════════════════════════════════
 
 const TitleSlide = () => (
@@ -106,35 +107,59 @@ const TitleSlide = () => (
   </Slide>
 );
 
-const McpWonSlide = () => (
-  <Slide kicker="MCP SOLVED HOW">
-    <h2>Every system now has the same shape.</h2>
+const PromiseSlide = () => (
+  <Slide kicker="MCP SOLVED HOW" className="wide">
+    <h2>One interface hides the complexity.</h2>
     <div className="grow vcenter">
-    <div className="row">
-      <div className="card good">
-        <span className="tag good">THE BENEFIT</span>
-        <h3>One contract instead of N integrations</h3>
-        <p className="small">
-          Every team exposes its capability the same way: governed, versioned,
-          discoverable. That's why MCP won.
-        </p>
+      <div className="promise">
+        <div className="promise-agent">Agent</div>
+        <span className="promise-arrow" aria-hidden>→</span>
+        <div className="promise-mcp">
+          <b>MCP</b>
+          <span>one contract · tools/call</span>
+        </div>
+        <span className="promise-arrow" aria-hidden>→</span>
+        <div className="promise-servers" role="img" aria-label="51 servers">
+          {Array.from({ length: 51 }, (_, i) => <i key={i} />)}
+          <span>51 servers</span>
+        </div>
       </div>
-      <div className="card bad">
-        <span className="tag bad">THE PROBLEM</span>
-        <h3>The catalog keeps growing</h3>
-        <p className="small">
-          51 servers, 500 tools ≈ <strong>69,154 tokens</strong> of tool
-          definitions, in context every turn, relevant or not.
+      <Frag at={1}>
+        <p className="claim" style={{ fontSize: 46 }}>
+          Every system, the same shape. <em>That's why MCP won.</em>
         </p>
-        <p className="tiny muted">Neo4j MCP community demo, September 2026</p>
-      </div>
+      </Frag>
     </div>
-    <Frag at={1}>
-      <p className="claim" style={{ fontSize: 46 }}>
-        A tool description says what a tool does. It can't say which one
-        applies <em>to this customer, under this policy, today.</em>
-      </p>
-    </Frag>
+  </Slide>
+);
+
+// Illustrative names only: the point is the volume, not the tools.
+const DEF_SERVERS = ["github", "k8s", "datadog", "grafana", "argocd", "jira", "slack", "pagerduty", "salesforce", "snowflake", "aws", "gcp"];
+const DEF_VERBS = ["get", "list", "query", "search", "describe", "create", "update", "delete", "trigger", "fetch"];
+const DEF_NOUNS = ["logs", "metrics", "pods", "commit", "pr", "issue", "alert", "incident", "dashboard", "deploy", "history", "account", "schema", "user"];
+const DEF_CHIPS = Array.from({ length: 420 }, (_, i) =>
+  `${DEF_SERVERS[(i * 7) % DEF_SERVERS.length]}_${DEF_VERBS[(i * 3) % DEF_VERBS.length]}_${DEF_NOUNS[(i * 5 + (i >> 3)) % DEF_NOUNS.length]}`,
+);
+const WindowSlide = () => (
+  <Slide kicker="UNDERNEATH" className="wide">
+    <h2>The model carries all of it, every turn.</h2>
+    <div className="grow vcenter">
+      <div className="ctx">
+        <div className="ctx-head">
+          <b>Context window</b>
+          <span><em>51</em> servers · <em>500</em> tool definitions · <em>69,154</em> tokens · every turn</span>
+        </div>
+        <div className="ctx-defs" aria-hidden>
+          {DEF_CHIPS.map((c, i) => <code key={i}>{c}</code>)}
+        </div>
+        <div className="ctx-ask">{QUESTION}</div>
+      </div>
+      <Frag at={1}>
+        <p className="claim" style={{ fontSize: 38 }}>
+          A tool description says what a tool does.{" "}
+          <em>It can't say which one applies.</em>
+        </p>
+      </Frag>
     </div>
   </Slide>
 );
@@ -162,28 +187,23 @@ const FanOutSlide = () => (
 );
 
 const TwoWaysSlide = () => (
-  <Slide kicker="WHICH “EXPOSURE”?" className="wide">
-    <div className="two-ways">
-      <img
-        src={exposureTwoWays}
-        alt="Two definitions of exposure to a customer compared across six categories: financial, contractual and reputational differ; credit and legal appear in only one; concentration is the same in both"
-      />
-      <div className="two-ways-text">
-        <p className="lead">
-          Two reasonable definitions. Both mean the potential loss from a
-          customer. They agree on <em>one</em> category out of six.
+  <Slide kicker="WHICH “EXPOSURE”?" className="wide two-ways-slide">
+    <div className="two-ways-top">
+      <p className="lead">
+        Two definitions of exposure. They agree on <em>one</em> category out
+        of six.
+      </p>
+      <Frag at={1}>
+        <p className="claim" style={{ fontSize: 34 }}>
+          An agent can't pick. <em>The organization has to, once.</em>
         </p>
-        <p className="small">
-          Credit and legal exposure exist in one and not the other. Financial,
-          contractual and reputational are scoped differently.
-        </p>
-        <Frag at={1}>
-          <p className="claim" style={{ fontSize: 38 }}>
-            An agent can't pick. <em>The organization has to, once.</em>
-          </p>
-        </Frag>
-      </div>
+      </Frag>
     </div>
+    <img
+      className="two-ways-img"
+      src={exposureTwoWays}
+      alt="Two definitions of exposure to a customer compared across six categories: financial, contractual and reputational differ; credit and legal appear in only one; concentration is the same in both"
+    />
   </Slide>
 );
 
@@ -234,8 +254,49 @@ const NotAFieldSlide = () => (
   </Slide>
 );
 
+const DECIDES = [
+  {
+    n: "1",
+    k: "Decide what it means",
+    v: "“Exposure” has no definition in the protocol. The model fills it in from training data and whatever hints are in context.",
+  },
+  {
+    n: "2",
+    k: "Decide how to find out",
+    v: "Which of 500 tools, in what order, what to join, when it has enough. Planned from scratch on every run.",
+  },
+  {
+    n: "3",
+    k: "Skills help, up to a point",
+    v: "They write the playbook down. They are also more text in the same window, loaded whether this question needs them or not.",
+  },
+];
+const DecidesSlide = () => (
+  <Slide kicker="LEFT TO THE AGENT" className="wide">
+    <h2>Then the agent works out the rest.</h2>
+    <div className="grow vcenter">
+      <div className="row tight decides">
+        {DECIDES.map((d, i) => (
+          <Frag key={d.n} at={i + 1} mode="dim" className="decides-cell">
+            <div className="card st">
+              <span className="n">{d.n}</span>
+              <h3>{d.k}</h3>
+              <p className="small">{d.v}</p>
+            </div>
+          </Frag>
+        ))}
+      </div>
+      <Frag at={3}>
+        <p className="claim" style={{ fontSize: 44 }}>
+          Every one of those is a guess, <em>made again on every run.</em>
+        </p>
+      </Frag>
+    </div>
+  </Slide>
+);
+
 // ═══════════════════════════════════════════════════════════════════
-// 3:00 – 5:30 · DEMO 1: BRUTE FORCE
+// 4:00 – 6:00 · DEMO 1: BRUTE FORCE
 // ═══════════════════════════════════════════════════════════════════
 
 const DemoNaiveSlide = () => (
@@ -248,7 +309,7 @@ const DemoNaiveSlide = () => (
       <div className="score-row">
         <div><b>7 of 7</b><span>servers called</span></div>
         <div><b>19</b><span>tools/call</span></div>
-        <div><b>6.4 KB</b><span>unjoined JSON</span></div>
+        <div><b>6.4 KB</b><span>raw JSON, nothing relating it</span></div>
         <div className="bad"><b>2</b><span>policies broken, none known</span></div>
       </div>
     </Frag>
@@ -256,8 +317,38 @@ const DemoNaiveSlide = () => (
   </Slide>
 );
 
+// 500 dots: the catalog from the Neo4j MCP community demo. The 13 lit ones are
+// the tools behind this demo's seven servers (SYSTEMS, summed).
+const CATALOG_TOOLS = 500;
+const DEMO_TOOLS = SYSTEMS.reduce((n, x) => n + x.tools, 0);
+const WorseSlide = () => (
+  <Slide kicker="ASIDE · IT COULD HAVE BEEN WORSE" className="wide">
+    <h2>Seven servers was the easy case.</h2>
+    <div className="grow vcenter">
+      <div className="tool-field" role="img" aria-label={`${CATALOG_TOOLS} tool dots, ${DEMO_TOOLS} highlighted`}>
+        {Array.from({ length: CATALOG_TOOLS }, (_, i) => (
+          <i key={i} className={i < DEMO_TOOLS ? "demo" : undefined} />
+        ))}
+      </div>
+      <div className="score-row">
+        <div><b>{DEMO_TOOLS}</b><span>tools behind this demo's 7 servers</span></div>
+        <div className="bad"><b>{CATALOG_TOOLS}</b><span>tools across 51 servers, a real catalog</span></div>
+        <div className="bad"><b>69,154</b><span>tokens of definitions, every turn</span></div>
+        <div className="bad"><b>0</b><span>that say which one applies</span></div>
+      </div>
+      <Frag at={1}>
+        <p className="claim" style={{ fontSize: 44 }}>
+          “Call them all” stops being an option.
+          <br />
+          <em>Choosing becomes the whole problem.</em>
+        </p>
+      </Frag>
+    </div>
+  </Slide>
+);
+
 // ═══════════════════════════════════════════════════════════════════
-// 5:30 – 7:00 · THE ARCHITECTURE, WITHOUT THE IMPLEMENTATION
+// 6:00 – 7:30 · THE ARCHITECTURE, WITHOUT THE IMPLEMENTATION
 // Do not say "graph" yet.
 // ═══════════════════════════════════════════════════════════════════
 
@@ -276,7 +367,7 @@ const LayerSlide = () => (
       <div className="stack-pill">Agent · any model, any framework</div>
       <div className="stack-arrow" aria-hidden>↓</div>
       <div className="stack-layer">
-        <div className="stack-name">Enterprise Knowledge Layer</div>
+        <div className="stack-name">Knowledge Layer</div>
         <div className="stack-steps">
           {RESPONSIBILITIES.map((r, i) => (
             <Fragment key={r.k}>
@@ -301,7 +392,7 @@ const LayerSlide = () => (
 );
 
 // ═══════════════════════════════════════════════════════════════════
-// 7:00 – 12:00 · DEMO 2: THE KNOWLEDGE LAYER
+// 7:30 – 11:30 · DEMO 2: THE KNOWLEDGE LAYER
 // ═══════════════════════════════════════════════════════════════════
 
 const STEPS = [
@@ -330,7 +421,7 @@ const DemoEklSlide = () => (
       <div className="score-row">
         <div><b>5 of 7</b><span>servers called</span></div>
         <div><b>11</b><span>tools/call</span></div>
-        <div><b>4.7 KB</b><span>joined</span></div>
+        <div><b>4.7 KB</b><span>raw JSON, joined into findings</span></div>
         <div className="good"><b>1 · 3 · 1</b><span>denied · redacted · human approval</span></div>
       </div>
     </Frag>
@@ -391,7 +482,7 @@ const FindingsSlide = () => (
 );
 
 // ═══════════════════════════════════════════════════════════════════
-// 12:00 – 13:00 · THE REVEAL
+// 11:30 – 12:00 · THE REVEAL
 // ═══════════════════════════════════════════════════════════════════
 
 const RevealSlide = () => (
@@ -408,7 +499,7 @@ const RevealSlide = () => (
 );
 
 // ═══════════════════════════════════════════════════════════════════
-// 13:00 – 20:00 · ARCHITECTURE
+// 12:00 – 15:00 · ARCHITECTURE
 // ═══════════════════════════════════════════════════════════════════
 
 const CE_GROUPS = [
@@ -564,6 +655,56 @@ const ProductionSlide = () => (
   </Slide>
 );
 
+const FACADE = [
+  {
+    k: "Definition",
+    facade: "“Exposure” is frozen in tool code. Legal changes the definition upstream; the code still has last quarter's.",
+    layer: "A named concept with an owner. Change it once, every agent follows.",
+  },
+  {
+    k: "Policy",
+    facade: "The server holds the privileged credentials. A policy change only counts once someone remembers to edit the tool.",
+    layer: "Enforced per capability, per requester, before the call. Denials are recorded.",
+  },
+  {
+    k: "What must be fixed",
+    facade: "Steps that can't vary and steps that can are tangled together in one function.",
+    layer: "Entity resolution, policy and approval routing run deterministically. The model works inside them.",
+  },
+  {
+    k: "Next question",
+    facade: "“Which accounts depend on payments-gateway?” is another tool, more joins, another copy of the policy.",
+    layer: "A new question over concepts that already exist. $9.1M blast radius, no new tool.",
+  },
+];
+const FacadeSlide = () => (
+  <Slide kicker="THE OBVIOUS FIX" className="wide">
+    <h2>Why not wrap it: <code>assess_exposure_to_customer</code>?</h2>
+    <div className="grow vcenter">
+      <div className="col" style={{ gap: 10 }}>
+        <div className="tool-row" style={{ gridTemplateColumns: "250px 1fr 1fr", borderBottom: "2px solid var(--fg-border)" }}>
+          <span />
+          <strong>A facade: the logic lives in code</strong>
+          <strong>A knowledge layer: the logic lives in the graph</strong>
+        </div>
+        {FACADE.map((r) => (
+          <div key={r.k} className="tool-row" style={{ gridTemplateColumns: "250px 1fr 1fr" }}>
+            <code>{r.k}</code>
+            <span>{r.facade}</span>
+            <span>{r.layer}</span>
+          </div>
+        ))}
+      </div>
+      <p className="lead" style={{ fontSize: 28 }}>
+        For two stable questions, build the facade. Otherwise the agent needs
+        guidance that stays in sync with the business, and enforcement of what
+        it may call. <code>ekl_plan</code> is the same one tool, derived rather
+        than hardcoded.
+      </p>
+    </div>
+  </Slide>
+);
+
 const MCP_JSON = `
 // .mcp.json
 {
@@ -611,13 +752,13 @@ const ServerSlide = () => (
 );
 
 // ═══════════════════════════════════════════════════════════════════
-// 20:00 – 23:00 · DEMO 3: TOMORROW'S AGENT
+// 15:00 – 18:00 · DEMO 3: TOMORROW'S AGENT
 // ═══════════════════════════════════════════════════════════════════
 
 const SCORE = [
   { k: "MCP servers contacted", naive: "7 of 7", ekl: "5 of 7", renew: "2 of 7" },
   { k: "tools/call round trips", naive: "19", ekl: "11", renew: "3 + 9 from memory" },
-  { k: "Payload", naive: "6.4 KB, unjoined", ekl: "4.7 KB, joined", renew: "1.0 KB" },
+  { k: "Payload", naive: "6.4 KB raw, nothing relating it", ekl: "4.7 KB raw, joined into findings", renew: "1.0 KB" },
   { k: "Policy enforced", naive: "none", ekl: "1 denied · 3 redacted · 1 approval", renew: "inherited" },
   { k: "Privileged data retrieved", naive: "yes, twice", ekl: "no, denied before the call", renew: "no" },
   { k: "Left for the next agent", naive: "nothing", ekl: "question, evidence, verdict, approver", renew: "reuses all of it" },
@@ -660,7 +801,7 @@ const RenewSlide = () => (
 );
 
 // ═══════════════════════════════════════════════════════════════════
-// 23:00 – 25:00 · CLOSE
+// 18:00 – 20:00 · CLOSE
 // ═══════════════════════════════════════════════════════════════════
 
 const ShiftSlide = () => (
@@ -742,7 +883,53 @@ const REFS: { href: string; label: string; desc: string }[] = [
     desc: "Short-term, long-term and reasoning memory in one graph.",
   },
 ];
+const NODES_TOPICS = [
+  "Knowledge & context layers",
+  "Graphs + agents",
+  "Agent memory",
+  "GraphRAG",
+  "Ontology",
+];
+const NODES_TIMES = [
+  { r: "Asia Pacific", t: "02:00 UTC" },
+  { r: "Europe", t: "10:00 UTC" },
+  { r: "Americas", t: "18:00 UTC" },
+];
 const ThanksSlide = () => (
+  <Slide kicker="THANK YOU · NEXT STEP" className="wide thanks-slide">
+    <h2>NODES 2026: 24 Hours of Graphs &amp; AI</h2>
+    <div className="nodes-box">
+      <div className="nodes-main">
+        <span className="nodes-tag">KEYNOTE · NOV 12 · FREE AND ONLINE</span>
+        <b>Fireside chat: Andrew Ng and Emil Eifrém</b>
+        <p>
+          What's next in AI engineering: the new approaches to engineering,
+          context and data that complex agentic systems need.
+        </p>
+        <div className="nodes-times">
+          {NODES_TIMES.map((x) => (
+            <span key={x.r}><i>{x.r}</i> {x.t}</span>
+          ))}
+        </div>
+      </div>
+      <div className="nodes-qr">
+        <img src={nodesQr} alt="QR code for neo4j.com/nodes, NODES 2026 registration" />
+        <span>Register: neo4j.com/nodes</span>
+      </div>
+    </div>
+    <div className="nodes-topics">
+      <span className="lead-in">We'll cover</span>
+      {NODES_TOPICS.map((x) => <span key={x} className="chip">{x}</span>)}
+      <span className="chip more">and more</span>
+    </div>
+    <p className="small muted">
+      Jeremy Adams · jeremy.adams@neo4j.com · Context Engine (private preview): neo4j.com/product/context-engine
+    </p>
+  </Slide>
+);
+
+
+const FurtherReadingSlide = () => (
   <Slide kicker="FURTHER READING">
     <h2>Thank you</h2>
     <div className="refs">
@@ -808,35 +995,42 @@ RETURN r.title, coalesce(p.name, 'VACANT')
 );
 
 export const slides: SlideDef[] = [
-  // 0:00 – 3:00 · the problem
+  // 0:00 – 4:00 · the problem: the interface, what's underneath, what's left to the agent
   { render: () => <TitleSlide /> },
-  { steps: 1, render: () => <McpWonSlide /> },
+  { steps: 1, render: () => <PromiseSlide /> },
+  { steps: 1, render: () => <WindowSlide /> },
   { render: () => <QuestionSlide /> },
   { steps: 1, render: () => <FanOutSlide /> },
   { steps: 1, render: () => <TwoWaysSlide /> },
   { steps: 1, render: () => <NotAFieldSlide /> },
-  // 3:00 – 5:30 · demo 1
+  { steps: 3, render: () => <DecidesSlide /> },
+  // 4:00 – 6:00 · demo 1, then a 20-second aside: the real catalog is 500 tools
   { steps: 1, render: () => <DemoNaiveSlide /> },
-  // 5:30 – 7:00 · the missing layer
+  { steps: 1, render: () => <WorseSlide /> },
+  // 6:00 – 7:30 · the facade objection, then the missing layer
+  { render: () => <FacadeSlide /> },
   { steps: 1, render: () => <LayerSlide /> },
-  // 7:00 – 12:00 · demo 2
+  // 7:30 – 11:30 · demo 2
   { steps: 1, render: () => <DemoEklSlide /> },
   { steps: 2, render: () => <FindingsSlide /> },
-  // 12:00 – 13:00 · the reveal (then Neo4j Browser, queries 1–3, 9–10)
+  // 11:30 – 12:00 · the reveal (20-minute cut: no Neo4j Browser, no context-graph view)
   { steps: 1, render: () => <RevealSlide /> },
-  // 13:00 – 20:00 · architecture
+  // 12:00 – 15:00 · architecture
   { steps: 3, render: () => <SixLayerSlide /> },
-  { render: () => <OrgSlide /> },
-  { steps: 1, render: () => <ContextGraphSlide /> },
-  { render: () => <ProductionSlide /> },
   { render: () => <ServerSlide /> },
-  // 20:00 – 23:00 · demo 3
+  // 15:00 – 18:00 · demo 3
   { steps: 2, render: () => <RenewSlide /> },
-  // 23:00 – 25:00 · close
+  // 18:00 – 20:00 · close
   { steps: 2, render: () => <ShiftSlide /> },
   { render: () => <ClosingSlide /> },
   { render: () => <ThanksSlide /> },
   // Backup
+  // Cut for the 20-minute slot. Original order: Org, ContextGraph, Production,
+  // between SixLayerSlide and ServerSlide.
+  { render: () => <OrgSlide /> },
+  { steps: 1, render: () => <ContextGraphSlide /> },
+  { render: () => <ProductionSlide /> },
+  { render: () => <FurtherReadingSlide /> },
   { render: () => <VacancySlide /> },
   { render: () => <GraphRagSlide /> },
   { render: () => <KnowledgeLayerSlide /> },

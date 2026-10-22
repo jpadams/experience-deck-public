@@ -102,11 +102,11 @@
   border-radius: 18px; background: var(--navy); padding: 18px 22px 22px;
   display: flex; flex-direction: column; gap: 14px;
 }
-.stack-name { font-family: var(--font-display); font-weight: 800; font-size: 30px; color: var(--cyan); letter-spacing: 0.02em; }
+.stack-name { font-family: var(--font-display); font-weight: 800; font-size: 30px; color: var(--cyan); letter-spacing: 0.02em; text-align: center; }
 .stack-steps { display: flex; align-items: stretch; gap: 8px; }
 .stack-step {
   flex: 1; border-radius: 10px; background: var(--navy-deep); padding: 12px 12px 14px;
-  display: flex; flex-direction: column; gap: 4px;
+  display: flex; flex-direction: column; gap: 4px; text-align: center;
 }
 .stack-step b { color: #fff; font-size: 20px; line-height: 1.2; }
 .stack-step span { color: rgba(255, 255, 255, 0.7); font-size: 16px; line-height: 1.3; }
@@ -187,11 +187,60 @@
 /* Context Engine stack: the Syne bracket labels need the room. */
 .slide .ce-bracket { flex: 0 0 236px; width: 236px; font-size: 17px; letter-spacing: 0; }
 
-/* ── Two definitions of exposure (screenshot + takeaway) ─────────── */
-.two-ways { flex: 1; min-height: 0; display: flex; gap: 40px; align-items: center; }
-.two-ways img {
-  flex: 0 0 auto; height: 640px; width: auto; max-width: 1000px; object-fit: contain;
-  border-radius: 14px; border: 1px solid var(--fg-border); box-shadow: 0 6px 30px rgba(1, 44, 69, 0.10);
+/* ── Two definitions of exposure (key + table, full width) ───────── */
+.slide.two-ways-slide { padding: 32px 32px 64px; gap: 8px; }
+.two-ways-top { display: flex; flex-direction: column; gap: 6px; padding: 0 24px; }
+.two-ways-top .lead { font-size: 44px; font-weight: 600; line-height: 1.1; letter-spacing: -0.01em; color: var(--fg); margin: 0; }
+.two-ways-top .claim { margin: 0; }
+.two-ways-img { flex: 1; min-height: 0; width: 100%; object-fit: contain; border-radius: 14px; }
+
+/* ── Aside: the real catalog ──────────────────────────────────────── */
+.tool-field { display: grid; grid-template-columns: repeat(50, 1fr); gap: 7px; width: 100%; max-width: 1400px; margin: 0 auto 28px; }
+.tool-field i { aspect-ratio: 1; border-radius: 50%; background: var(--fg-border); }
+.tool-field i.demo { background: var(--teal); }
+
+/* ── Opening: the interface, and what sits underneath ────────────── */
+.promise { display: flex; align-items: center; justify-content: center; gap: 28px; margin-bottom: 36px; }
+.promise-arrow { font-size: 44px; color: var(--fg-tertiary); }
+.promise-agent { padding: 22px 34px; border: 2px solid var(--navy); border-radius: 14px; font-size: 34px; font-weight: 600; color: var(--navy); background: var(--bg); }
+.promise-mcp { padding: 26px 56px; border-radius: 16px; background: linear-gradient(90deg, #e4f9fa, #8fe3e8); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.promise-mcp b { font-size: 64px; letter-spacing: 0.1em; color: var(--navy); line-height: 1; }
+.promise-mcp span { font-size: 20px; color: var(--navy); }
+.promise-servers { display: grid; grid-template-columns: repeat(9, 22px); gap: 6px; align-items: center; justify-items: center; }
+.promise-servers i { width: 22px; height: 22px; border-radius: 6px; background: var(--teal); }
+.promise-servers span { grid-column: 1 / -1; margin-top: 8px; font-size: 22px; color: var(--fg-secondary); }
+
+.ctx { flex-shrink: 0; width: 100%; border: 2px solid var(--navy); border-radius: 14px; overflow: hidden; margin-bottom: 22px; background: #f4f0e6; }
+.ctx-head { display: flex; justify-content: space-between; align-items: baseline; padding: 12px 20px; background: var(--navy); color: #fff; }
+.ctx-head b { font-size: 24px; }
+.ctx-head span { font-size: 22px; color: rgba(255, 255, 255, 0.8); }
+.ctx-head em { font-style: normal; font-weight: 700; color: #ffb199; }
+.ctx-defs {
+  display: flex; flex-wrap: wrap; gap: 5px 9px; height: 410px; overflow: hidden; padding: 16px 20px;
+  -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent);
 }
-.two-ways-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
-.two-ways-text .lead { font-size: 30px; }
+.slide .ctx-defs code:not(pre code) { font-size: 14px; padding: 1px 7px; line-height: 1.5; background: rgba(1, 64, 99, 0.08); color: var(--fg-secondary); }
+.ctx-ask { margin: 0 20px 18px; padding: 12px 20px; border-radius: 10px; background: var(--navy); color: #fff; font-size: 28px; font-weight: 600; }
+
+.decides { align-items: stretch; }
+.decides .decides-cell { flex: 1; }
+.decides .card { height: 100%; }
+.decides .card .n { font-size: 40px; font-weight: 800; color: var(--teal); line-height: 1; }
+.decides .card h3 { font-size: 28px; }
+
+/* ── Thank you: NODES keynote, registration QR ──────────────────── */
+.slide.thanks-slide { gap: 26px; }
+.nodes-box { display: flex; align-items: center; gap: 36px; padding: 44px 44px; background: var(--yellow); border: 5px solid var(--navy); border-radius: 18px; color: var(--navy); }
+.nodes-main { flex: 1; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.nodes-tag { font-size: 18px; font-weight: 800; letter-spacing: 0.12em; }
+.nodes-main b { font-size: 52px; line-height: 1.05; letter-spacing: -0.01em; }
+.slide .nodes-main p { color: var(--navy); margin: 0; font-size: 26px; line-height: 1.35; max-width: 880px; }
+.nodes-times { display: flex; gap: 28px; font-size: 24px; font-weight: 700; margin-top: 4px; }
+.nodes-times i { font-style: normal; font-weight: 500; margin-right: 6px; }
+.nodes-qr { flex: 0 0 270px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.nodes-qr img { width: 270px; height: 270px; border-radius: 12px; background: #fff; border: 3px solid var(--navy); }
+.nodes-qr span { white-space: nowrap; font-size: 18px; font-weight: 700; }
+.nodes-topics { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.nodes-topics .lead-in { font-size: 22px; color: var(--fg-secondary); margin-right: 6px; }
+.nodes-topics .chip { padding: 6px 16px; border-radius: 999px; border: 2px solid var(--navy); font-size: 22px; font-weight: 600; color: var(--navy); background: var(--bg); }
+.nodes-topics .chip.more { border-style: dashed; font-weight: 500; }

@@ -7,7 +7,7 @@
    ────────────────────────────────────────────────────────────────────── */
 :root {
   color-scheme: dark;
-  --font-display: "Syne", "Public Sans", system-ui, sans-serif;
+  --font-display: "Public Sans", system-ui, sans-serif;
   --font-sans: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, monospace;
 
