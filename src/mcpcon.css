@@ -186,3 +186,12 @@
 .row.pillars4 .card.compact p { font-size: 22px; line-height: 1.45; }
 /* Context Engine stack: the Syne bracket labels need the room. */
 .slide .ce-bracket { flex: 0 0 236px; width: 236px; font-size: 17px; letter-spacing: 0; }
+
+/* ── Two definitions of exposure (screenshot + takeaway) ─────────── */
+.two-ways { flex: 1; min-height: 0; display: flex; gap: 40px; align-items: center; }
+.two-ways img {
+  flex: 0 0 auto; height: 640px; width: auto; max-width: 1000px; object-fit: contain;
+  border-radius: 14px; border: 1px solid var(--fg-border); box-shadow: 0 6px 30px rgba(1, 44, 69, 0.10);
+}
+.two-ways-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.two-ways-text .lead { font-size: 30px; }

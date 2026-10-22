@@ -14,6 +14,7 @@ import {
   KnowledgeLayerSlide,
   LoopVsPlanSlide,
 } from "./slides";
+import exposureTwoWays from "./assets/exposure-two-ways.png";
 import "./mcpcon.css";
 
 // ═══════════════════════════════════════════════════════════════════
@@ -157,6 +158,32 @@ const FanOutSlide = () => (
         It doesn't know. <em>Nothing in the protocol can tell it.</em>
       </p>
     </Frag>
+  </Slide>
+);
+
+const TwoWaysSlide = () => (
+  <Slide kicker="WHICH “EXPOSURE”?" className="wide">
+    <div className="two-ways">
+      <img
+        src={exposureTwoWays}
+        alt="Two definitions of exposure to a customer compared across six categories: financial, contractual and reputational differ; credit and legal appear in only one; concentration is the same in both"
+      />
+      <div className="two-ways-text">
+        <p className="lead">
+          Two reasonable definitions. Both mean the potential loss from a
+          customer. They agree on <em>one</em> category out of six.
+        </p>
+        <p className="small">
+          Credit and legal exposure exist in one and not the other. Financial,
+          contractual and reputational are scoped differently.
+        </p>
+        <Frag at={1}>
+          <p className="claim" style={{ fontSize: 38 }}>
+            An agent can't pick. <em>The organization has to, once.</em>
+          </p>
+        </Frag>
+      </div>
+    </div>
   </Slide>
 );
 
@@ -786,6 +813,7 @@ export const slides: SlideDef[] = [
   { steps: 1, render: () => <McpWonSlide /> },
   { render: () => <QuestionSlide /> },
   { steps: 1, render: () => <FanOutSlide /> },
+  { steps: 1, render: () => <TwoWaysSlide /> },
   { steps: 1, render: () => <NotAFieldSlide /> },
   // 3:00 – 5:30 · demo 1
   { steps: 1, render: () => <DemoNaiveSlide /> },
