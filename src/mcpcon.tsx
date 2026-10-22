@@ -214,45 +214,67 @@ const CONCEPTS = [
   { k: "Production dependency", sys: "GitHub", v: "Which of our services their production relies on" },
   { k: "Security risk", sys: "Security", v: "Open vulnerabilities on that critical path" },
 ];
-const NotAFieldSlide = () => (
-  <Slide kicker="THE REAL PROBLEM">
-    <h2>“Exposure” is not a field.</h2>
-    <div className="grow vcenter">
-    <div className="concept-row">
-      <div className="concept-root">
-        <span className="tag teal">CONCEPT</span>
-        <b>Exposure</b>
-        <span>comprises</span>
-      </div>
-      <div className="concept-grid">
-        {CONCEPTS.map((c) => (
-          <div key={c.k} className="concept">
-            <b>{c.k}</b>
-            <span className="v">{c.v}</span>
-            <span className="sys">{c.sys}</span>
+/** Org-chart glyph: the signer on top, the accountable role below, reporting lines between. */
+const OrgIcon = () => (
+  <svg className="org-icon" viewBox="0 0 96 76" aria-hidden>
+    <path d="M48 20 V32 M20 32 H76 M20 32 V46 M76 32 V46" />
+    <rect className="signs" x="30" y="2" width="36" height="18" rx="5" />
+    <rect x="2" y="46" width="36" height="18" rx="5" />
+    <rect x="58" y="46" width="36" height="18" rx="5" />
+  </svg>
+);
+const NotAFieldSlide = () => {
+  const step = useStep();
+  return (
+    <Slide kicker="THE REAL PROBLEM">
+      <h2>“Exposure” is not a field.</h2>
+      <div className="grow" style={{ display: "flex", flexDirection: "column", gap: 34, paddingTop: 8 }}>
+        <div className="concept-graph" data-linked={step >= 1}>
+          <div className="concept-root">
+            <span className="tag teal">CONCEPT</span>
+            <b>Exposure</b>
+            <span className="comprises">comprises</span>
           </div>
-        ))}
-      </div>
-    </div>
-    <Frag at={1}>
-      <div className="row tight" style={{ alignItems: "center" }}>
-        <p className="lead" style={{ fontSize: 30 }}>
-          None of it lives together, and no single system can define it. Legal
-          and Finance agreed on this definition <em>once</em>. Every agent
-          should inherit it.
-        </p>
-        <div className="card accent compact-note">
-          <h3>…and someone has to sign</h3>
-          <p className="small">
-            Who is accountable for Acme <em>today?</em> That's organizational
-            structure, not a tool call.
-          </p>
+          <svg className="concept-edges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+            {CONCEPTS.map((c, i) => (
+              <line key={c.k} x1="50" y1="0" x2={10 + i * 20} y2="100" vectorEffect="non-scaling-stroke" />
+            ))}
+          </svg>
+          <div className="concept-grid">
+            {CONCEPTS.map((c) => (
+              <div key={c.k} className="concept">
+                <b>{c.k}</b>
+                <span className="v">{c.v}</span>
+                <span className="sys">{c.sys}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="row tight" style={{ alignItems: "center" }}>
+          <Frag at={1}>
+            <p className="lead" style={{ fontSize: 30 }}>
+              None of it lives together, and no single system can define it.
+              Legal and Finance agreed on this definition <em>once</em>. Every
+              agent should inherit it.
+            </p>
+          </Frag>
+          <Frag at={2} style={{ flex: "0 0 470px" }}>
+            <div className="card accent compact-note sign-note">
+              <OrgIcon />
+              <div>
+                <h3>…and someone has to sign</h3>
+                <p className="small">
+                  Who is accountable for Acme <em>today?</em> That's
+                  organizational structure, not a tool call.
+                </p>
+              </div>
+            </div>
+          </Frag>
         </div>
       </div>
-    </Frag>
-    </div>
-  </Slide>
-);
+    </Slide>
+  );
+};
 
 const DECIDES = [
   {
@@ -273,7 +295,7 @@ const DECIDES = [
 ];
 const DecidesSlide = () => (
   <Slide kicker="LEFT TO THE AGENT" className="wide">
-    <h2>Then the agent works out the rest.</h2>
+    <h2>Agent will try… many ways.</h2>
     <div className="grow vcenter">
       <div className="row tight decides">
         {DECIDES.map((d, i) => (
@@ -1002,13 +1024,13 @@ export const slides: SlideDef[] = [
   { render: () => <QuestionSlide /> },
   { steps: 1, render: () => <FanOutSlide /> },
   { steps: 1, render: () => <TwoWaysSlide /> },
-  { steps: 1, render: () => <NotAFieldSlide /> },
   { steps: 3, render: () => <DecidesSlide /> },
   // 4:00 – 6:00 · demo 1, then a 20-second aside: the real catalog is 500 tools
   { steps: 1, render: () => <DemoNaiveSlide /> },
   { steps: 1, render: () => <WorseSlide /> },
-  // 6:00 – 7:30 · the facade objection, then the missing layer
+  // 6:00 – 7:30 · the facade objection, "exposure is not a field", then the missing layer
   { render: () => <FacadeSlide /> },
+  { steps: 2, render: () => <NotAFieldSlide /> },
   { steps: 1, render: () => <LayerSlide /> },
   // 7:30 – 11:30 · demo 2
   { steps: 1, render: () => <DemoEklSlide /> },

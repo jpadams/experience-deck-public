@@ -46,15 +46,30 @@
 .fan-tile.skip .note { color: var(--fg-tertiary); }
 
 /* ── Exposure decomposition ───────────────────────────────────────── */
-.concept-row { display: flex; gap: 22px; align-items: stretch; }
+.concept-graph { position: relative; height: 330px; transition: height 600ms ease; }
+.concept-graph[data-linked="true"] { height: 384px; }
 .concept-root {
-  flex: 0 0 200px; border-radius: 14px; background: var(--navy); color: #fff;
+  position: absolute; left: 0; top: 0; width: 200px; height: 100%; box-sizing: border-box;
+  border-radius: 14px; background: var(--navy); color: #fff; z-index: 2;
   display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 20px;
+  transition: left 600ms ease, width 600ms ease, height 600ms ease, padding 600ms ease;
 }
 .concept-root .tag { color: var(--cyan); }
 .concept-root b { font-family: var(--font-display); font-size: 34px; }
-.concept-root span:last-child { font-size: 18px; color: rgba(255, 255, 255, 0.7); }
-.concept-grid { flex: 1; display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; }
+.concept-root .comprises { font-size: 18px; color: rgba(255, 255, 255, 0.7); transition: opacity 300ms ease; }
+.concept-grid {
+  position: absolute; left: 222px; right: 0; top: 0; bottom: 0;
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px;
+  transition: left 600ms ease, top 600ms ease;
+}
+.concept-edges { position: absolute; left: 0; right: 0; top: 96px; width: 100%; height: 94px; opacity: 0; transition: opacity 400ms ease 450ms; }
+.concept-edges line { stroke: var(--teal); stroke-width: 2.5; }
+/* Linked: the root rises to the middle and edges drop to each concept. */
+.concept-graph[data-linked="true"] .concept-root { left: calc(50% - 130px); width: 260px; height: 96px; padding: 10px 20px; align-items: center; }
+.concept-graph[data-linked="true"] .concept-root .tag,
+.concept-graph[data-linked="true"] .concept-root .comprises { display: none; }
+.concept-graph[data-linked="true"] .concept-grid { left: 0; top: 190px; }
+.concept-graph[data-linked="true"] .concept-edges { opacity: 1; }
 .concept {
   border: 2px solid var(--teal2); border-radius: 12px; padding: 16px 16px 14px;
   display: flex; flex-direction: column; gap: 8px; background: rgba(76, 153, 164, 0.06);
@@ -244,3 +259,10 @@
 .nodes-topics .lead-in { font-size: 22px; color: var(--fg-secondary); margin-right: 6px; }
 .nodes-topics .chip { padding: 6px 16px; border-radius: 999px; border: 2px solid var(--navy); font-size: 22px; font-weight: 600; color: var(--navy); background: var(--bg); }
 .nodes-topics .chip.more { border-style: dashed; font-weight: 500; }
+
+/* ── "Someone has to sign": org-chart glyph ─────────────────────────── */
+.row.tight > .frag > .card.sign-note { flex-direction: row; align-items: center; gap: 18px; }
+.org-icon { flex: 0 0 96px; width: 96px; height: 76px; }
+.org-icon path { fill: none; stroke: var(--teal); stroke-width: 3; }
+.org-icon rect { fill: var(--bg); stroke: var(--teal); stroke-width: 3; }
+.org-icon rect.signs { fill: var(--teal); }
