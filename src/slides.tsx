@@ -1,7 +1,7 @@
 import { Fragment, useLayoutEffect, useRef } from "react";
 import type { SlideDef } from "./deck";
 import { Frag, useStep } from "./deck";
-import { Code, Slide, tokenize } from "./ui";
+import { Slide, tokenize } from "./ui";
 import { Logo } from "./brand/Blobs";
 import { TraceStream } from "./diagrams/TraceStream";
 import { SearchPrune } from "./diagrams/SearchPrune";
@@ -9,17 +9,11 @@ import { LearningLoop } from "./diagrams/LearningLoop";
 import { GraphPipeline } from "./diagrams/GraphPipeline";
 import { ErrorCompounds } from "./diagrams/ErrorCompounds";
 import { RetrievalCrowding } from "./diagrams/RetrievalCrowding";
-import { ProvenanceTrail } from "./diagrams/ProvenanceTrail";
-import { Consolidation } from "./diagrams/Consolidation";
-import { PruneArt, RecipeTreeArt } from "./diagrams/ResultArt";
-import { PRIMITIVE_ART, LAYER_ART, GATE_ART } from "./diagrams/PrimitiveArt";
+import { PRIMITIVE_ART } from "./diagrams/PrimitiveArt";
 import { ContextGraph } from "./diagrams/ContextGraph";
 import { ForkTree, Landscape } from "./diagrams/ForkTree";
-import { Compile } from "./diagrams/Compile";
 import { LoopVsPlan } from "./diagrams/LoopVsPlan";
-import { ExposureCompile } from "./diagrams/ExposureCompile";
 import desirePath from "./assets/desire-path.jpg";
-import devoxxLogo from "./assets/devoxx-white.svg";
 
 const centered: React.CSSProperties = {
   display: "flex",
@@ -35,12 +29,14 @@ const centered: React.CSSProperties = {
 const TitleSlide = () => (
   <Slide tone="navy">
     <Logo height={44} />
-    <h1>Agents Shouldn't Control Control Flow</h1>
-    <p className="lead" style={{ maxWidth: 1100, fontSize: 46 }}>
-      Once you know how, put it in code.
-    </p>
+    <h1 style={{ maxWidth: 1350, fontSize: 76, lineHeight: 1.08 }}>
+      Optimizing Context Graph Agents with Deterministic Queries and Fast Decision Models
+    </h1>
     <p className="small byline" style={{ marginTop: 8, fontSize: 42 }}>
       Jeremy Adams · Neo4j
+    </p>
+    <p className="small byline" style={{ marginTop: 0, fontSize: 32, opacity: 0.8 }}>
+      NODES 2026
     </p>
   </Slide>
 );
@@ -244,101 +240,6 @@ export const DesirePathSlide = () => (
   </Slide>
 );
 
-// ── 9. The ladder ────────────────────────────────────────────────────
-const RUNGS = [
-  { level: 1, yr: "raw", title: "Episode", body: "One trajectory. What happened, once." },
-  { level: 2, yr: "2023 · Generative Agents, Reflexion", title: "Reflection", body: "Trial-and-error turned into a sentence the agent can re-read." },
-  { level: 3, yr: "2023 · ExpeL", title: "Procedure", body: "Knowledge extracted from many episodes, not one." },
-  { level: 4, yr: "2024 · Agent Workflow Memory", title: "Workflow", body: "Reusable routines induced from trajectories. +24.6% / +51.1% relative on Mind2Web / WebArena." },
-  { level: 5, yr: "2025–26 · BREW, ReMe, SKILL‑KD", title: "Skill", body: "Recipes with when-to-apply and pitfalls. BREW and SKILL-KD test recipes by re-running the agent." },
-];
-const LadderSlide = () => {
-  const step = useStep();
-  return (
-    <Slide kicker="A CONVERGING LITERATURE">
-      <h2>"Experience distillation" has a ladder now</h2>
-      <div className="ladder">
-        {RUNGS.map((r, i) => (
-          <>
-            {i > 0 ? <span key={`s-${r.level}`} className="step">→</span> : null}
-            <div key={r.title} className="rung" data-level={String(r.level)}>
-              <span className="yr">{r.yr}</span>
-              <h3>{r.title}</h3>
-              <p>{r.body}</p>
-            </div>
-          </>
-        ))}
-      </div>
-      <Frag at={1}>
-        <div className="row" style={{ marginTop: 4 }}>
-          <div className="col" style={{ gap: 18 }}>
-            <div className="card good">
-              <h3>BREW · Microsoft</h3>
-              <p className="small">
-                Trajectories → structured KB of natural-language recipes.
-                10–20% higher task success, 10–15% fewer steps.
-              </p>
-            </div>
-            <RecipeTreeArt />
-          </div>
-          <div className="col" style={{ gap: 18 }}>
-            <div className="card good">
-              <h3>ReMe · ACL 2026 Findings</h3>
-              <p className="small">
-                Names the enemy: "passive accumulation." Distill → reuse in
-                context → prune what stops earning its keep.
-              </p>
-            </div>
-            <PruneArt />
-          </div>
-        </div>
-      </Frag>
-      {step === 0 ? (
-        <p className="small muted" style={{ marginTop: -6 }}>
-          → press for the 2026 results
-        </p>
-      ) : null}
-    </Slide>
-  );
-};
-
-// ── 10. Consolidation ────────────────────────────────────────────────
-const ConsolidationSlide = () => (
-  <Slide kicker="CONSOLIDATION">
-    <h2>Attention is scarce. Consolidate while nobody's asking.</h2>
-    <div className="row">
-      <div className="col">
-        <div className="stat">
-          <span className="n">87%</span>
-          <span className="l">
-            lower memory-construction cost — RecMem, ACL 2026 Findings
-          </span>
-        </div>
-        <p className="small muted">
-          RecMem only pays for an LLM consolidation pass when it sees a
-          cluster of similar interactions recur — and still beats systems
-          that process every interaction. <strong>Repetition is the
-          signal.</strong>
-        </p>
-      </div>
-      <div className="col">
-        <p className="lead">
-          raw observations → episodes → abstractions → durable knowledge
-        </p>
-        <p className="small muted">
-          Sleep-time compute (Letta / UC Berkeley, arXiv:2504.13171) moves
-          this off the request path entirely: ~5× less test-time compute for
-          the same accuracy. The brain doesn't consolidate memory while
-          you're awake either.
-        </p>
-      </div>
-    </div>
-    <div className="grow" style={centered}>
-      <Consolidation />
-    </div>
-  </Slide>
-);
-
 // ── 11. The learning loop ────────────────────────────────────────────
 const LoopSlide = () => (
   <Slide kicker="THE LOOP" className="wide">
@@ -377,7 +278,6 @@ const FrozenSlide = () => (
 // ACT 3 — THE DANGER
 // ═══════════════════════════════════════════════════════════════════
 
-// ── 13. Counter-evidence transition ──────────────────────────────────
 // ── Thesis: store · distill · trace ─────────────────────────────────
 const PILLARS = [
   { k: "Store", v: "as structure, so the right memory can be told from its look-alikes" },
@@ -408,14 +308,6 @@ const ThesisSlide = () => (
   </Slide>
 );
 
-const CounterTransitionSlide = () => (
-  <Slide tone="teal" className="statement" kicker="3 · TRACE">
-    <p className="lead">
-      None of this is automatically safe.
-    </p>
-  </Slide>
-);
-
 // ── 14. Error compounds ──────────────────────────────────────────────
 const ErrorSlide = () => (
   <Slide kicker="AND IT COMPOUNDS" className="wide">
@@ -429,38 +321,6 @@ const ErrorSlide = () => (
     </p>
   </Slide>
 );
-
-// ── 15. Provenance ───────────────────────────────────────────────────
-const ProvenanceSlide = () => (
-  <Slide kicker="THE CONSEQUENCE">
-    <p className="claim" style={{ maxWidth: 1350, marginBottom: 10 }}>
-      Knowledge you can't trace back to the trajectories that produced it
-      is a <em>liability that compounds.</em>
-    </p>
-    <div className="row">
-      <div className="card accent">
-        <h3>Every recipe points at its runs</h3>
-        <p className="small">
-          A skill, an edge, a "when this applies" clause — each should link
-          back to the trace spans it was distilled from. If you can't
-          re-derive it, you can't repair it.
-        </p>
-      </div>
-      <div className="card accent">
-        <h3>Verify before you commit</h3>
-        <p className="small">
-          TrustMem's transition verifier checks coverage, preservation and
-          faithfulness on every memory update (arXiv:2606.25161). Provenance
-          is what makes that check possible.
-        </p>
-      </div>
-    </div>
-    <div className="grow" style={centered}>
-      <ProvenanceTrail />
-    </div>
-  </Slide>
-);
-
 
 // ── Act 2 divider: memory vs skills ──────────────────────────────────
 const MemorySkillsDividerSlide = () => (
@@ -476,310 +336,6 @@ const MemorySkillsDividerSlide = () => (
     </p>
   </Slide>
 );
-
-// ── Act 3: three ways a memory goes bad ──────────────────────────────
-const GATES = [
-  {
-    id: "ungrounded", tone: "bad", title: "Ungrounded",
-    body: "A plausible procedure written from a transcript. No link to evidence — so no way to verify it, and no way to tell when it goes stale.",
-    gate: "Gate: grounding. Every claim and step points at the memory it came from.",
-  },
-  {
-    id: "incoherent", tone: "amber", title: "Grounded, and still wrong",
-    body: "A distilled skill scored 100% on provenance — and chained billing-dispute steps onto incident-management steps. Every line was true. The whole was nonsense.",
-    gate: "Gate: coherence. One skill, one cluster of experience — or split it.",
-  },
-  {
-    id: "drifted", tone: "teal", title: "Drifted",
-    body: "Stale: a source was deleted or merged away, and the claim lost its evidence. Contradicted: a recorded tool outcome changed, so the procedure may now be wrong.",
-    gate: "Gate: reconcile continuously. Repair the step or re-distill.",
-  },
-] as const;
-const GatesSlide = () => {
-  const step = useStep();
-  return (
-    <Slide kicker="THE GATES">
-      <h2>Three ways a memory goes bad</h2>
-      <div className="row tight">
-        {GATES.map((g, i) => (
-          <Frag key={g.id} at={i} mode="dim">
-            <div className={`card gate ${g.tone}`}>
-              <div className="card-art">{GATE_ART[g.id]}</div>
-              <h3>{g.title}</h3>
-              <p className="small">{g.body}</p>
-              <p className="gate-line">{g.gate}</p>
-            </div>
-          </Frag>
-        ))}
-      </div>
-      <p className="small muted">
-        Provenance is what makes each check possible. None of them is
-        automatic. Gates and war story from Neo4j's skill-distillation
-        pipeline (Lyon, 2026); verifier failure modes from TrustMem
-        (arXiv:2606.25161).
-      </p>
-      {step === 0 ? (
-        <p className="tiny muted" style={{ marginTop: -10 }}>→ press for each failure mode</p>
-      ) : null}
-    </Slide>
-  );
-};
-
-// ── Act 4 climax: the graph is the source code ───────────────────────
-const PROPS = [
-  { k: "Explicit", v: "Reviewable and editable. A human can read the source." },
-  { k: "Typed", v: "Executable and checkable. Steps bind to tools with typed inputs and outputs." },
-  { k: "Flexible", v: "The schema grows with the domain instead of being fixed at training time." },
-  { k: "Traceable", v: "Repair, drift detection and evaluation — every asset points back at its runs." },
-];
-const SourceCodeSlide = () => (
-    <Slide kicker="THE CLAIM" className="wide">
-      <p className="claim" style={{ marginBottom: 0 }}>
-        The graph is the <em>source code.</em>
-      </p>
-      <p className="lead" style={{ maxWidth: 1400, fontSize: 32 }}>
-        Skills, GDS insights, training data, prompts, embeddings — and
-        eventually model weights — are compiled artifacts. You recompile from
-        source. You don't decompile the binary and hope.
-      </p>
-      <div className="grow" style={centered}>
-        <Compile />
-      </div>
-      <Frag at={1}>
-        <div className="row tight props">
-          {PROPS.map((p) => (
-            <div key={p.k} className="card compact st">
-              <h3>{p.k}</h3>
-              <p>{p.v}</p>
-            </div>
-          ))}
-        </div>
-        <p className="tiny muted" style={{ marginTop: 10 }}>
-          Those four properties are what a self-improving loop needs from its
-          substrate. Robotics reached the same shape independently: a skill
-          graph as one representation for configuring, executing, evaluating
-          and learning (Yu et al., CMU, arXiv:2603.12649).
-        </p>
-      </Frag>
-    </Slide>
-);
-
-// ── 23a. Demo: the graph governs, the compiler derives ──────────────
-const DemoCompileSlide = () => {
-  const step = useStep();
-  return (
-    <Slide kicker="DEMO: SHOW AND TELL" className="wide">
-      <h2>The graph governs. The compiler derives the agent.</h2>
-      <div className="grow" style={{ ...centered, alignItems: "flex-start" }}>
-        <ExposureCompile part={step} />
-      </div>
-      <p className="tiny muted">
-        Same colour, same thing: a capability becomes an MCP call, PRODUCES
-        becomes an extractor, FANS_OUT_OVER becomes a{" "}
-        <code>@ParallelMapperAgent</code>. Only the synthesizer gets a model.
-        Not drawn: DEPENDS_ON, McpTool/McpServer, Team, Skill.
-      </p>
-    </Slide>
-  );
-};
-
-// ── 23a′. Demo: the code behind the picture ─────────────────────────
-const SELECT_CYPHER = `
-// compiler/derive.mjs
-MATCH (o:BusinessOperation {key:$op})
-      -[:REQUIRES]->(:Concept)
-      -[:COMPRISES*0..]->(concept:Concept)
-MATCH (cap:Capability)-[:EVIDENCE_FOR]->(concept)
-MATCH (cap)-[:IMPLEMENTED_BY]->(tool:McpTool)
-      -[:EXPOSED_BY]->(server:McpServer)
-`;
-const BINDING_JAVA = `
-/** PRODUCES (:Binding {key:"services"}) from cap.customer_integration. */
-public static class ServicesBinding {
-    @Agent(value = "Extracts the services binding", outputKey = "services")
-    public List<String> extract(
-            @V("customerIntegration") String customerIntegration) {
-        return Extractors.list(customerIntegration, "depends_on_services");
-    }
-}
-
-/** FANS_OUT_OVER (:Binding {key:"services"}) */
-public interface ServiceOwnership {
-    @ParallelMapperAgent(
-            subAgent = ServiceOwnershipItem.class,
-            itemsProvider = "services",
-            outputKey = "serviceOwnership")
-    List<String> call();
-}
-`;
-const DemoCodeSlide = () => (
-  <Slide kicker="SHOW AND TELL" className="wide">
-    <h2>A graph path selects it. An edge becomes an annotation.</h2>
-    <div className="row tight" style={{ alignItems: "flex-start", gap: 28 }}>
-      <div style={{ flex: "0 0 560px" }}>
-        <Code title="the selection · Cypher" small>{SELECT_CYPHER}</Code>
-        <p className="small" style={{ marginTop: 18 }}>
-          <code>COMPRISES*0..</code> is the whole security beat: connect a
-          concept and its capabilities become reachable. Jira and Workday
-          never appear because no path reaches them.
-        </p>
-      </div>
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <Code title="generated · AssessCustomerExposureWorkflow.java" small>{BINDING_JAVA}</Code>
-      </div>
-    </div>
-  </Slide>
-);
-
-// ── 23b. Demo: one edge ─────────────────────────────────────────────
-const DemoEdgeSlide = () => {
-  const step = useStep();
-  return (
-    <Slide kicker="ONE EDGE" className="wide">
-      <h2>Security records one fact. The agent changes shape.</h2>
-      <div className="grow" style={{ ...centered, alignItems: "flex-start" }}>
-        <ExposureCompile security part={step} />
-      </div>
-      <Frag at={2}>
-        <p className="small" style={{ margin: 0 }}>
-          One <code>MERGE</code> brought in a capability, an MCP server, a
-          permission, a redaction and the security team's pinned skill.
-          Nobody wrote the new Java, and CI stopped the permission nobody
-          granted.
-        </p>
-      </Frag>
-    </Slide>
-  );
-};
-
-// ── 23c. Demo: what the one edge required and brought ───────────────
-const IDENTITY_YAML = `
-# deploy/agent-identity.yaml
-identity: agent:/⁠/account-intelligence
-scopes:
-  - AccountRead
-  - ContractRead
-  - FinanceRead
-  - IncidentRead
-  - ServiceCatalogRead
-# Deliberately absent: SecurityRead
-`;
-const POLICY_FAIL = `
-$ npm run check:policy
-  FAIL AssessCustomerExposure
-   needs SecurityRead, which agent:/⁠/account-intelligence does not hold
-     via cap.vulnerability_findings -> security.list_findings
-`;
-const PINS_JAVA = `
- * Permissions this workflow requires the deployed agent identity to hold:
- *   AccountRead
- *   ContractRead
- *   FinanceRead
- *   IncidentRead
- *   SecurityRead
- *   ServiceCatalogRead
-
-private static final SkillLoader LOADER = SkillLoader.builder()
-    // skill.interpret-ar-aging@v2 — owned by team.finance
-    .pin("skills/interpret-ar-aging/SKILL.md", "7a92dbd1…")
-    // skill.interpret-contract-terms@v4 — owned by team.revenue-operations
-    .pin("skills/interpret-contract-terms/SKILL.md", "9009d56f…")
-    // skill.interpret-vulnerability-findings@v4 — owned by team.security
-    .pin("skills/interpret-vulnerability-findings/SKILL.md",
-         "46f73d5bb9e2dd053e553a6b61bd6ae36812a284c9bd7e503d2bdd5d41cf6e12")
-    .build();
-`;
-const DemoGroundSlide = () => (
-  <Slide kicker="ONE EDGE" className="wide">
-    <h2>What the edge asked for, and what it brought with it.</h2>
-    <div className="row tight gv-code" style={{ alignItems: "flex-start", gap: 28 }}>
-      <div style={{ flex: "0 0 660px", display: "flex", flexDirection: "column", gap: 18 }}>
-        <Code title="the identity · held" small mark="SecurityRead">{IDENTITY_YAML}</Code>
-        <Code title="gate 2 · permission" small mark="SecurityRead">{POLICY_FAIL}</Code>
-      </div>
-      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 18 }}>
-        <Code title="recompiled · AssessCustomerExposureWorkflow.java" small mark={["SecurityRead", "skill.interpret-vulnerability-findings@v4", "interpret-vulnerability-findings"]}>{PINS_JAVA}</Code>
-      </div>
-    </div>
-    <p className="small" style={{ margin: "auto 0 0", fontSize: 24 }}>
-      The security team's guidance{" "}
-      (<code className="tk-mark">interpret-vulnerability-findings</code>)
-      arrives in the same diff as their capability, pinned by checksum.
-      Granting <code className="tk-mark">SecurityRead</code> is a pull
-      request they approve, because they own the data.
-    </p>
-  </Slide>
-);
-
-// ── 23c′. The larger picture: the knowledge layer ────────────────────
-const KL_COLS = [
-  { key: "ont", title: "Ontologies", items: ["Domain model", "Systems metadata", "Business rules"] },
-  { key: "data", title: "Data", items: ["Reference", "Domain", "Virtual graphs"] },
-  { key: "mem", title: "Memory", items: ["Long & short term", "Procedural", "Context graph"] },
-];
-const KnowledgeLayerSlide = () => {
-  const panelRef = useRef<HTMLDivElement | null>(null);
-  const memRef = useRef<HTMLDivElement | null>(null);
-  const boxRef = useRef<HTMLDivElement | null>(null);
-  // Fit the highlight to the Memory column, measured from the DOM so it tracks
-  // the layout instead of hand-tuned coordinates.
-  useLayoutEffect(() => {
-    const place = () => {
-      const p = panelRef.current, m = memRef.current, b = boxRef.current;
-      if (!p || !m || !b) return;
-      const pr = p.getBoundingClientRect(), mr = m.getBoundingClientRect();
-      const k = pr.width / p.offsetWidth || 1;
-      const pad = 12;
-      b.style.left = `${(mr.left - pr.left) / k - pad}px`;
-      b.style.top = `${(mr.top - pr.top) / k - pad}px`;
-      b.style.width = `${mr.width / k + 2 * pad}px`;
-      b.style.height = `${mr.height / k + 2 * pad}px`;
-    };
-    place();
-    window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, []);
-  return (
-    <Slide kicker="THE LARGER PICTURE" className="wide">
-      <h2>There's more to a complete knowledge layer.</h2>
-      <div className="kl-row">
-        <div ref={panelRef} className="kl-panel" data-focus="false">
-          <div className="kl-top">
-            <div className="kl-pill">Applications</div>
-            <div className="kl-pill">Agents</div>
-            <div className="kl-pill">Tools</div>
-          </div>
-          <div className="kl-arrows"><span>↓↑</span><span>↓↑</span><span>↓↑</span></div>
-          <div className="kl-band">Knowledge layer</div>
-          <div className="kl-cols">
-            {KL_COLS.map((c) => (
-              <div key={c.key} ref={c.key === "mem" ? memRef : undefined} className={`kl-col ${c.key}`}>
-                <h4>{c.title}</h4>
-                {c.items.map((it) => (
-                  <div key={it} className="kl-item">
-                    {it}
-                    {c.key === "mem" && it === "Procedural" ? <em>· skills</em> : null}
-                  </div>
-                ))}
-              </div>
-            ))}
-          </div>
-          <div ref={boxRef} className="kl-hilite">
-            <span className="kl-tag">this talk</span>
-          </div>
-        </div>
-        <div className="kl-text">
-          <blockquote>
-            "A shared, governed substrate where enterprise knowledge lives,
-            accessible to agents, tools, and applications … organizational
-            knowledge as queryable as data and as actionable as code."
-            <cite>Jesús Barrasa, The Enterprise Knowledge Layer, Neo4j, 2026</cite>
-          </blockquote>
-        </div>
-      </div>
-    </Slide>
-  );
-};
 
 // ═══════════════════════════════════════════════════════════════════
 // ACT 4 — THE SHAPE OF KNOWLEDGE
@@ -872,8 +428,8 @@ const ContextGraphSlide = () => (
 
 // ── 18a. Demo cue: tools in a loop vs code plus a classifier ────────
 const LoopVsPlanSlide = () => (
-  <Slide kicker="DEMO: TOOLS IN A LOOP VS. CODE + CLASSIFIER" className="wide">
-    <h2>Same question, two architectures.</h2>
+  <Slide kicker="DEMO · VERSION 1 → VERSION 2" className="wide">
+    <h2>Watch the agent, then pave the path it wore in.</h2>
     <div className="grow" style={{ ...centered, alignItems: "flex-start" }}>
       <LoopVsPlan />
     </div>
@@ -963,7 +519,7 @@ const DeterministicSlide = () => {
   }, [code]);
 
   return (
-    <Slide kicker="WHY TYPED MATTERS" className="wide">
+    <Slide kicker="VERSION 2 · RUN THE WHOLE PLAN, EVERY TIME" className="wide">
       <h2>Making context lookup deterministic.</h2>
       <div ref={stageRef} className="aip-stage" data-view={code ? "code" : "list"}>
         {SKILL_STEPS.map((s, i) => (
@@ -1061,6 +617,182 @@ const DeterministicSlide = () => {
   );
 };
 
+// ── Version 2, honestly: easy to fool yourself ─────────────────────
+const TS_BLOG = "Allie Laabs, TypeSafe, “Don’t Call It a Decision Model,” Nov 2026";
+const V2CritiqueSlide = () => (
+  <Slide kicker="VERSION 2 · EASY TO FOOL YOURSELF" className="wide">
+    <h2>One big Choice over everything looked great.</h2>
+    <div className="row" style={{ gap: 40, alignItems: "flex-start" }}>
+      <div className="col" style={{ flex: 1.25, gap: 16 }}>
+        <div className="card compact v2-card">
+          <h3>It agreed with Claude 20 of 20.</h3>
+          <p>
+            Because most of what we asked was arithmetic and lookups code can
+            do: thresholds, sanctions status, missing fields. Agreement measured
+            the easy part.
+          </p>
+        </div>
+        <Frag at={1}>
+          <div className="card compact v2-card">
+            <h3>It missed what needed reading.</h3>
+            <p>
+              Tanya Trujillo passes every written rule. Her last increase was
+              approved <em>on condition</em> she cured an overdraft within 30
+              days, and nothing shows she did. One Choice: <b>yes, p ≈ 0.75–0.85</b>.
+              The confidence gives no hint.
+            </p>
+          </div>
+        </Frag>
+        <Frag at={2}>
+          <div className="card compact v2-card">
+            <h3>The fix was more prose, and no “why”.</h3>
+            <p>
+              Naming the edge cases in the Choice’s criteria got it to 14/14,
+              tuned on the very cases it was scored on. And “yes 85%” can’t say
+              which evidence or which rule it rests on.
+            </p>
+          </div>
+        </Frag>
+      </div>
+      <div className="col v2-quotes" style={{ flex: 1, gap: 18 }}>
+        <blockquote className="v2-q big">
+          “Jev makes judgments, code makes decisions.”
+          <cite>{TS_BLOG}</cite>
+        </blockquote>
+        <blockquote className="v2-q">
+          One big Choice with the rules in its criteria is “trying to put
+          intelligence at the wrong layer of abstraction”, and every new edge
+          case becomes “prompt gymnastics.”
+          <cite>same post</cite>
+        </blockquote>
+        <blockquote className="v2-q">
+          “The model classifies, the code decides.”
+          <cite>Strands Decider (AWS Strands Labs), tool-call intervention example</cite>
+        </blockquote>
+      </div>
+    </div>
+  </Slide>
+);
+
+// ── Version 3: break up the monolith ────────────────────────────────
+const V3_FACTS = [
+  "credit score ≥ policy minimum",
+  "total limit ≤ 35% of income",
+  "increase ≤ 100% of current limit",
+  "sanctioned co-owner or party",
+  "frozen account · open fraud case",
+  "approval tier · senior review",
+];
+const V3_JEV = [
+  ["support_tickets[i]", "an unresolved concern?"],
+  ["decision_history[i]", "a condition left unmet?"],
+  ["alerts[i]", "risk that was never explained?"],
+  ["precedents[i]", "comparable to this request?"],
+];
+const V3_GUARDS: { cls: string; head: string; items: string }[] = [
+  { cls: "rej", head: "reject · written rules only", items: "sanctions · frozen · fraud case · score · income cap · increase cap" },
+  { cls: "esc", head: "escalate · code facts", items: "evidence incomplete · income unverified · senior review · risk · counterparties" },
+  { cls: "jev", head: "escalate · Jev judgments", items: "unresolved concern · open condition · unexplained alert · unsure · precedents against" },
+  { cls: "ok", head: "otherwise approve", items: "no LLM call" },
+];
+const V3Slide = () => (
+  <Slide kicker="VERSION 3 · BREAK UP THE MONOLITH" className="wide">
+    <h2>Jev judges. Code decides.</h2>
+    <div className="v3-flow">
+      <div className="v3-col">
+        <div className="v3-src">same 10 Cypher retrievals</div>
+        <div className="v3-box code">
+          <div className="v3-h">Code computes facts</div>
+          {V3_FACTS.map((f) => (
+            <div key={f} className="v3-chip code">{f}</div>
+          ))}
+        </div>
+        <div className="v3-box jev">
+          <div className="v3-h">Jev · one Noul per item · one request</div>
+          {V3_JEV.map(([path, q]) => (
+            <div key={path} className="v3-chip jev">
+              <code>{path}</code> {q}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div className="v3-arrow" aria-hidden>→</div>
+      <div className="v3-col" style={{ flex: 1.1 }}>
+        <div className="v3-src">ordered guards, in code · first one that fires wins</div>
+        {V3_GUARDS.map((g, i) => (
+          <div key={g.head} className={`v3-guard ${g.cls}`}>
+            <span className="n">{i + 1}</span>
+            <div>
+              <div className="v3-gh">{g.head}</div>
+              <div className="v3-gi">{g.items}</div>
+            </div>
+          </div>
+        ))}
+        <p className="tiny muted" style={{ margin: "4px 0 0" }}>
+          Escalations go to Claude with the bank’s written policy for the guard
+          that fired. A judgment Jev didn’t answer counts as unsure: fail closed.
+        </p>
+      </div>
+    </div>
+    <Frag at={1}>
+      <div className="v3-trace">
+        <b>Tanya Trujillo · $4,000</b> · 7 Jev questions, 90 ms →{" "}
+        <span className="v3-tag">escalate · g_open_condition</span>{" "}
+        <code>decision_history[0]</code> p = 0.95: “approved conditionally, subject to … a
+        positive balance within 30 days” → Claude, given the policy (“approve only
+        if a record shows the condition was met”), defers.
+      </div>
+    </Frag>
+  </Slide>
+);
+
+// ── What the evals say ──────────────────────────────────────────────
+const EVAL_ROWS: [string, string, string, string][] = [
+  ["Final answer matches written policy", "10 / 14", "9 / 14", "14 / 14"],
+  ["Decided with no LLM call", "0 / 14", "10 / 14", "8 / 14 · ~0.45 s"],
+  ["Mean seconds per case", "14.5", "15.5", "9.9"],
+  ["Can say why", "a tool transcript", "“yes 85%”", "guard + item + p"],
+];
+const EvalsSlide = () => (
+  <Slide kicker="WHAT THE EVALS SAY" className="wide">
+    <h2>Same 14 labeled cases, three versions.</h2>
+    <table className="v-table">
+      <thead>
+        <tr>
+          <th />
+          <th>1 · Claude + tools</th>
+          <th>2 · 10 queries + one Jev Choice</th>
+          <th className="win">3 · Jev judges, code decides</th>
+        </tr>
+      </thead>
+      <tbody>
+        {EVAL_ROWS.map(([label, ...cells]) => (
+          <tr key={label}>
+            <td className="l">{label}</td>
+            {cells.map((c, i) => (
+              <td key={i} className={i === 2 ? "win" : ""}>{c}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <Frag at={1}>
+      <p className="lead" style={{ fontSize: 25, marginTop: 18, maxWidth: 1400 }}>
+        Honest reading: Claude handed the whole written policy also scored 14/14.
+        <em> Writing the policy down</em> bought the accuracy. Breaking up the
+        monolith bought speed with no LLM on most cases, a trace that names the rule
+        and the item, judgments you can test one at a time (16/18 held-out hard
+        items, none confidently wrong), and failing closed.
+      </p>
+    </Frag>
+    <p className="tiny muted" style={{ marginTop: "auto" }}>
+      14 synthetic cases that pass every written rule; only the narrative text should
+      change the answer. Labels are ours: directional, not a benchmark. Claude Sonnet
+      5.5, jev-1.14.0. Escalations in 2 and 3 are answered by Claude.
+    </p>
+  </Slide>
+);
+
 // ── 19. Source-code analogy ──────────────────────────────────────────
 export const AnalogySlide = () => (
   <Slide kicker="THE ANALOGY">
@@ -1082,45 +814,6 @@ export const AnalogySlide = () => (
     </div>
   </Slide>
 );
-
-// ── 20. Will the model swallow it? ───────────────────────────────────
-const EndUpSlide = () => {
-  const step = useStep();
-  return (
-    <Slide kicker="THE OPEN QUESTION">
-      <h2>Will the model just swallow all of this?</h2>
-      <div className="row">
-        <div className="card">
-          <div className="card-art">{LAYER_ART.Context}</div>
-          <h3>Context</h3>
-          <p className="small">Trajectories and examples, replayed each call. Cheap, forgetful.</p>
-        </div>
-        <div className="card good">
-          <div className="card-art">{LAYER_ART.Knowledge}</div>
-          <h3>Knowledge</h3>
-          <p className="small">Graphs, docs, skills — explicit, inspectable, shared across models.</p>
-        </div>
-        <div className="card">
-          <div className="card-art">{PRIMITIVE_ART.COMPILED}</div>
-          <h3>Weights</h3>
-          <p className="small">Fine-tuning, RL, world models — compiled, fast, opaque.</p>
-        </div>
-      </div>
-      <Frag at={1}>
-        <p className="lead" style={{ marginTop: 4 }}>
-          The research doesn't crown a winner. So the question isn't graphs
-          versus models — it's <strong>what should stay explicit, and what
-          should be compiled.</strong>
-        </p>
-      </Frag>
-      {step === 0 ? (
-        <p className="small muted" style={{ marginTop: -6 }}>
-          → press for the honest answer
-        </p>
-      ) : null}
-    </Slide>
-  );
-};
 
 // ═══════════════════════════════════════════════════════════════════
 // CLOSE
@@ -1147,6 +840,31 @@ const ClosingSlide = () => (
 
 // ── 22. Thanks / further reading ─────────────────────────────────────
 const REFS: { href: string; label: string; desc: string }[] = [
+  {
+    href: "https://typesafe.ai/blog/dont-call-it-a-decision-model",
+    label: "typesafe.ai — Don’t Call It a Decision Model",
+    desc: "Allie Laabs: Jev makes judgments, code makes decisions.",
+  },
+  {
+    href: "https://docs.typesafe.ai/concepts/how-to-build-with-system-one",
+    label: "docs.typesafe.ai — Building with System One",
+    desc: "Atomic questions, speculative fan-out, probability routing.",
+  },
+  {
+    href: "https://github.com/strands-labs/strands-decider",
+    label: "github.com/strands-labs/strands-decider",
+    desc: "AWS Strands Labs: the model classifies, the code decides.",
+  },
+  {
+    href: "https://www.superteams.ai/blog/decision-models-explained-jev-cloudflare-clef-and-the-system-one-wave/",
+    label: "superteams.ai — Decision models explained",
+    desc: "Jev, Cloudflare Clef and the System One wave: lanes, thresholds, pinning.",
+  },
+  {
+    href: "https://github.com/jpadams/context-graph-demo/tree/jev",
+    label: "github.com/jpadams/context-graph-demo (jev)",
+    desc: "This talk's demo: all three versions, evals and labeled cases.",
+  },
   {
     href: "https://neo4j.com/blog/agentic-ai/enterprise-knowledge-layer/",
     label: "neo4j.com/blog/agentic-ai/enterprise-knowledge-layer",
@@ -1203,27 +921,12 @@ const REFS: { href: string; label: string; desc: string }[] = [
     desc: "Trustworthy memory consolidation: catching omission, corruption, hallucination.",
   },
   {
-    href: "https://arxiv.org/abs/2504.13171",
-    label: "arXiv:2504.13171 — Sleep-time Compute",
-    desc: "Consolidation off the request path (Letta / UC Berkeley).",
-  },
-  {
     href: "https://graphstuff.com/actionknowledge",
     label: "graphstuff.com/actionknowledge — Context Graphs",
     desc: "William Lyon, Neo4j: memory → distillation → grounded, governed skills.",
   },
-  {
-    href: "https://arxiv.org/abs/2603.12649",
-    label: "arXiv:2603.12649 — Skill Graphs (CMU)",
-    desc: "One graph for configuring, executing, evaluating and improving robot skills.",
-  },
-  {
-    href: "https://arxiv.org/abs/2409.07429",
-    label: "arXiv:2409.07429 — Agent Workflow Memory",
-    desc: "Inducing reusable workflows from trajectories.",
-  },
 ];
-// ── Thank you: Neo4j ♥ Devoxx ───────────────────────────────────────
+// ── Thank you: Neo4j ♥ NODES ───────────────────────────────────────
 const ThankYouSlide = () => (
   <Slide tone="navy" blobs={false} footer={false}>
     <div className="grow" style={{ ...centered, flexDirection: "column", gap: 56 }}>
@@ -1231,7 +934,7 @@ const ThankYouSlide = () => (
       <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
         <Logo height={64} />
         <span style={{ fontSize: 60, lineHeight: 1 }} aria-label="loves">❤️</span>
-        <img src={devoxxLogo} alt="Devoxx" style={{ height: 50, display: "block" }} />
+        <span style={{ fontSize: 64, fontWeight: 700, letterSpacing: 2, lineHeight: 1 }}>NODES 2026</span>
       </div>
     </div>
   </Slide>
@@ -1275,23 +978,13 @@ export const slides: SlideDef[] = [
   { steps: 1, render: () => <ForkTreeSlide /> },
   { render: () => <LoopVsPlanSlide /> },
   { steps: 2, render: () => <DeterministicSlide /> },
+  { steps: 2, render: () => <V2CritiqueSlide /> },
+  { steps: 1, render: () => <V3Slide /> },
+  { steps: 1, render: () => <EvalsSlide /> },
   { steps: 1, render: () => <LoopSlide /> },
   { steps: 1, render: () => <FrozenSlide /> },
-  // Close — the claim
-  { steps: 1, render: () => <SourceCodeSlide /> },
-  { steps: 1, render: () => <DemoCompileSlide /> },
-  { render: () => <DemoCodeSlide /> },
-  { steps: 2, render: () => <DemoEdgeSlide /> },
-  { render: () => <DemoGroundSlide /> },
-  { render: () => <KnowledgeLayerSlide /> },
+  // Close
   { render: () => <ClosingSlide /> },
   { render: () => <ThankYouSlide /> },
-  // Backup — past Thanks, for Q&A or a longer slot
   { render: () => <ThanksSlide /> },
-  { render: () => <CounterTransitionSlide /> },
-  { steps: 2, render: () => <GatesSlide /> },
-  { steps: 1, render: () => <ProvenanceSlide /> },
-  { steps: 1, render: () => <EndUpSlide /> },
-  { steps: 1, render: () => <LadderSlide /> },
-  { steps: 1, render: () => <ConsolidationSlide /> },
 ];
