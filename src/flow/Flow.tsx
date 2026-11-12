@@ -94,17 +94,17 @@ const FORCED_T: "poster" | "hold" | number | null = (() => {
  * lists their durations. scripts/export-slides.mjs uses it to render the
  * animations frame by frame.
  */
-interface ExportEntry { seek: (t: number) => void; duration: number; holdAt: number }
+interface ExportEntry { seek: (t: number) => void; duration: number; holdAt: number; speed: number }
 const exportRegistry = new Set<ExportEntry>();
 declare global {
   interface Window {
-    __flow?: { seek: (t: number) => void; roots: () => { duration: number; holdAt: number }[] };
+    __flow?: { seek: (t: number) => void; roots: () => { duration: number; holdAt: number; speed: number }[] };
   }
 }
 if (typeof window !== "undefined" && FORCED_T !== null) {
   window.__flow = {
     seek: (t) => { for (const e of exportRegistry) e.seek(t); },
-    roots: () => Array.from(exportRegistry, (e) => ({ duration: e.duration, holdAt: e.holdAt })),
+    roots: () => Array.from(exportRegistry, (e) => ({ duration: e.duration, holdAt: e.holdAt, speed: e.speed })),
   };
 }
 
@@ -267,12 +267,13 @@ const Root = ({
       },
       duration,
       holdAt: holdAt ?? duration,
+      speed,
     };
     exportRegistry.add(entry);
     return () => {
       exportRegistry.delete(entry);
     };
-  }, [isStatic, duration, holdAt]);
+  }, [isStatic, duration, holdAt, speed]);
 
   const subscribe = useCallback((fn: FlowFrameCallback) => {
     subscribersRef.current.add(fn);

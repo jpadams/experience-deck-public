@@ -1,25 +1,41 @@
 #!/usr/bin/env node
 /**
- * Export the deck as PNGs (and optionally animations) plus a PPTX.
+ * Export the deck as a PPTX that plays like the live deck: one PowerPoint
+ * slide per build, animated diagrams as GIFs that play once and hold.
  *
- * One headless Chrome is driven over the DevTools protocol. Every slide is
- * rendered at its final fragment step with the deck in export mode
- * (`?export=1`: bare 1600×900 stage, no HUD) and every Flow diagram parked
- * statically (`?t=hold`, the frame `loop=0` ends on). Animated slides can
- * additionally be rendered frame by frame through Flow's `window.__flow.seek`
- * hook and encoded with ffmpeg. The PNGs (or animations) are placed
- * full-bleed on 16:9 PowerPoint slides; the slide's visible text goes into
- * the speaker notes so the deck stays searchable.
+ * One headless Chrome is driven over the DevTools protocol with the deck in
+ * export mode (`?export=1`: bare 1600×900 stage, no HUD) and every Flow
+ * diagram static (`?t=hold`), so each build renders exactly as it looks when
+ * the presenter stops clicking.
+ *
+ * Builds. Every fragment step of every slide becomes its own PowerPoint slide
+ * (`01-0`, `01-1`, …), and the builds after the first get a fast fade, the
+ * way a Frag fades in. Clicking through the PPTX is clicking through the deck.
+ *
+ * Animation. A Flow diagram animates where the live deck animates it:
+ *   - on the slide's first build it plays from 0 to its hold frame;
+ *   - on a later build it plays only if its hold frame moved, from the previous
+ *     build's hold to the new one. That is the segmented playback of the
+ *     `resumeOnStep` diagrams (ExposureCompile: draw-in, then compile; one
+ *     edge, then the agent changes shape). A plain diagram's hold doesn't move
+ *     with the step, so its later builds are stills, as on stage.
+ * Frames are rendered through Flow's `window.__flow.seek` hook at the stills'
+ * pixel density and encoded once at full quality: lanczos downscale, one
+ * 256-colour palette per animation, light error-diffusion dither, played once
+ * (`--loop` to repeat).
  *
  * Usage
  *   pnpm export                          build, serve, export to export/, clean up
  *   pnpm export -- --scale 3             4800×2700 stills (default 2 → 3200×1800)
- *   pnpm export -- --video gif           animated slides as GIF (autoplays in PowerPoint)
- *   pnpm export -- --video mp4           animated slides as H.264 video with the hold frame as cover
+ *   pnpm export -- --gif-width 2400      GIF width in px (default 1920)
+ *   pnpm export -- --fps 25              animation frame rate (default 25: GIF delays are whole centiseconds)
+ *   pnpm export -- --video mp4           animations as H.264 video with the hold frame as cover
  *   pnpm export -- --video both          MP4 on the slide, GIF written alongside
- *   pnpm export -- --fps 24              frame rate for animations (default 24)
- *   pnpm export -- --all-steps           one slide per fragment state instead of final only
- *   pnpm export -- --only 8,9,21         a subset
+ *   pnpm export -- --video none          stills only
+ *   pnpm export -- --loop                GIFs repeat forever instead of playing once
+ *   pnpm export -- --final-only          one slide per slide, at its last build
+ *   pnpm export -- --only 8,9,21         a subset (deck slide numbers)
+ *   pnpm export -- --name my-deck        PPTX file name (default agntcon-mcpcon-beyond-mcp)
  *   pnpm export -- --base http://localhost:4173   use a server you already run
  *   pnpm export -- --no-build            skip `vite build` (dist/ must exist)
  *   pnpm export -- --keep-frames         keep the per-frame PNGs under export/frames/
@@ -27,6 +43,7 @@
  * Output goes to export/ (gitignored), never under dist/, which the build empties.
  */
 import { execFileSync, spawn } from "node:child_process";
+import { createRequire } from "node:module";
 import { createServer } from "node:net";
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
@@ -45,10 +62,14 @@ const flag = (name) => args.includes(`--${name}`);
 
 const BASE_ARG = opt("base", "");
 const OUT = resolve(root, opt("out", "export"));
+const NAME = opt("name", "agntcon-mcpcon-beyond-mcp");
+const TITLE = opt("title", "Beyond MCP · The Enterprise Knowledge Layer");
 const SCALE = Number(opt("scale", "2"));
-const VIDEO = opt("video", "none"); // none | gif | mp4 | both
-const FPS = Number(opt("fps", "24"));
-const ALL_STEPS = flag("all-steps");
+const GIF_W = Number(opt("gif-width", "1920"));
+const VIDEO = opt("video", "gif"); // none | gif | mp4 | both
+const FPS = Number(opt("fps", "25"));
+const LOOP = flag("loop");
+const BUILDS = !flag("final-only");
 const KEEP_FRAMES = flag("keep-frames");
 const ONLY = opt("only", "")
   .split(",")
@@ -73,7 +94,7 @@ if (VIDEO !== "none") {
   try {
     execFileSync(FFMPEG, ["-version"], { stdio: "ignore" });
   } catch {
-    console.error(`--video needs ffmpeg on PATH (or FFMPEG=/path/to/ffmpeg). brew install ffmpeg`);
+    console.error(`Animations need ffmpeg on PATH (or FFMPEG=/path/to/ffmpeg): brew install ffmpeg, or --video none`);
     process.exit(1);
   }
 }
@@ -161,6 +182,7 @@ const launchChrome = () =>
         "--disable-gpu",
         "--hide-scrollbars",
         "--no-first-run",
+        "--force-color-profile=srgb",
         "--remote-debugging-port=0",
         "--window-size=1600,900",
         "about:blank",
@@ -227,8 +249,6 @@ const evaluate = async (expression, awaitPromise = false) => {
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.text ?? "evaluate failed");
   return r.result.value;
 };
-const setScale = (dsf) =>
-  cdp("Emulation.setDeviceMetricsOverride", { width: 1600, height: 900, deviceScaleFactor: dsf, mobile: false });
 const screenshot = async (file) => {
   const { data } = await cdp("Page.captureScreenshot", { format: "png" });
   writeFileSync(file, Buffer.from(data, "base64"));
@@ -236,7 +256,9 @@ const screenshot = async (file) => {
 
 await cdp("Page.enable");
 await cdp("Runtime.enable");
-await setScale(SCALE);
+// Stills and animation frames share one pixel density, so a GIF's last frame
+// is the build's still, only downscaled.
+await cdp("Emulation.setDeviceMetricsOverride", { width: 1600, height: 900, deviceScaleFactor: SCALE, mobile: false });
 
 let shotSeq = 0;
 const openSlide = async (n, step) => {
@@ -246,7 +268,13 @@ const openSlide = async (n, step) => {
   await cdp("Page.navigate", { url });
   await loaded;
   await evaluate("document.fonts.ready.then(() => true)", true);
-  await sleep(450); // fragment transitions settle
+  // Images decoded and two frames painted, then the longest CSS transition
+  // (the concept graph's 600 ms reflow plus its 450 ms delay) has settled.
+  await evaluate(
+    "Promise.all([...document.images].map((i) => i.decode().catch(() => {}))).then(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true)))))",
+    true,
+  );
+  await sleep(1100);
   const ok = await evaluate("!!document.querySelector('section.slide')");
   if (!ok) {
     console.error(`\nThe deck did not render at ${url}. Is the built deck served there?`);
@@ -255,26 +283,32 @@ const openSlide = async (n, step) => {
   return url;
 };
 
-const notesOf = () =>
+const describe = () =>
   evaluate(`(() => {
     const s = document.querySelector('section.slide');
-    if (!s) return "";
+    if (!s) return { notes: "", alt: "" };
     const parts = [s.querySelector(':scope > .kicker')?.innerText, s.querySelector('.slide-body')?.innerText];
-    return parts.filter(Boolean).join('\\n').replace(/\\n{3,}/g, '\\n\\n').trim();
+    const notes = parts.filter(Boolean).join('\\n').replace(/\\n{3,}/g, '\\n\\n').trim();
+    const alt = (s.querySelector('h1, h2')?.innerText ?? s.querySelector(':scope > .kicker')?.innerText ?? "").replace(/\\s+/g, ' ').trim();
+    return { notes, alt };
   })()`);
 
 // ── Animation frames → gif / mp4 ─────────────────────────────────────
-const encode = (framesDir, base, holdFile) => {
-  const outputs = { cover: holdFile };
+const encode = (framesDir, base, cover) => {
+  const outputs = { cover };
   const input = ["-hide_banner", "-loglevel", "error", "-y", "-framerate", String(FPS), "-i", resolve(framesDir, "f%05d.png")];
   if (VIDEO === "gif" || VIDEO === "both") {
     const gif = `${base}.gif`;
+    // One palette from every frame (the diagrams fade, so the in-between tints
+    // matter), error diffusion instead of an ordered pattern, and only the
+    // changed rectangle re-encoded per frame. -loop -1 plays once and parks
+    // on the last frame, which is the build's hold frame.
     execFileSync(FFMPEG, [
       ...input,
       "-vf",
-      `fps=${Math.min(FPS, 20)},scale=1600:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=192:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle`,
+      `scale=${GIF_W}:-1:flags=lanczos+accurate_rnd+full_chroma_int,split[a][b];[a]palettegen=max_colors=256:stats_mode=full:reserve_transparent=0[p];[b][p]paletteuse=dither=sierra2_4a:diff_mode=rectangle`,
       "-loop",
-      "0",
+      LOOP ? "0" : "-1",
       gif,
     ]);
     outputs.gif = gif;
@@ -283,16 +317,18 @@ const encode = (framesDir, base, holdFile) => {
     const mp4 = `${base}.mp4`;
     execFileSync(FFMPEG, [
       ...input,
+      "-vf",
+      `scale=${GIF_W}:-2:flags=lanczos`,
       "-c:v",
       "libx264",
       "-preset",
       "slow",
       "-crf",
-      "17",
+      "14",
+      "-tune",
+      "animation",
       "-pix_fmt",
       "yuv420p",
-      "-vf",
-      "scale=1600:-2",
       "-movflags",
       "+faststart",
       mp4,
@@ -302,38 +338,45 @@ const encode = (framesDir, base, holdFile) => {
   return outputs;
 };
 
-// ── Render every slide ───────────────────────────────────────────────
+// ── Render every build ───────────────────────────────────────────────
 const shots = [];
 for (let i = 0; i < defs.length; i++) {
   const d = defs[i];
   const n = i + 1;
   if (ONLY.length && !ONLY.includes(n)) continue;
-  const stepList = ALL_STEPS ? Array.from({ length: d.steps + 1 }, (_, k) => k) : [d.steps];
+  const stepList = BUILDS ? Array.from({ length: d.steps + 1 }, (_, k) => k) : [d.steps];
+  let prevHold = null; // the diagram's hold frame on the previous build
   for (const step of stepList) {
-    const stem = `${String(n).padStart(2, "0")}${ALL_STEPS ? `-${step}` : ""}`;
+    const stem = `${String(n).padStart(2, "0")}${BUILDS ? `-${step}` : ""}`;
     const file = resolve(OUT, `${stem}.png`);
-    process.stdout.write(`slide ${n}/${defs.length} step ${step} ${d.name} … `);
+    process.stdout.write(`slide ${n}/${defs.length} build ${step}/${d.steps} ${d.name} … `);
     await openSlide(n, step);
     await screenshot(file);
-    const notes = await notesOf();
-    const shot = { n, step, name: d.name, file, notes, media: null };
+    const { notes, alt } = await describe();
+    const shot = { n, step, name: d.name, file, notes, alt, media: null };
 
     const roots = VIDEO === "none" ? [] : await evaluate("window.__flow ? window.__flow.roots() : []");
     if (roots.length) {
-      const holdAt = Math.max(...roots.map((r) => r.holdAt));
-      const frames = Math.ceil((holdAt / 1000) * FPS) + 1;
-      const framesDir = resolve(OUT, "frames", stem);
-      mkdirSync(framesDir, { recursive: true });
-      await setScale(1); // frames are encoded at 1600×900
-      for (let f = 0; f < frames; f++) {
-        const t = Math.min((f / FPS) * 1000, holdAt);
-        await evaluate(`window.__flow.seek(${t}); true`);
-        await screenshot(resolve(framesDir, `f${String(f).padStart(5, "0")}.png`));
+      const hold = Math.max(...roots.map((r) => r.holdAt));
+      const speed = Math.max(...roots.map((r) => r.speed || 1));
+      // Entering the slide plays from the start; a later build plays only the
+      // segment its click releases (nothing, for a diagram that isn't segmented).
+      // A segment too short to read as motion (DemoEdge's 200 ms settle) stays a still.
+      const from = prevHold === null ? 0 : prevHold;
+      prevHold = hold;
+      if ((hold - from) / speed >= 400) {
+        const frames = Math.ceil(((hold - from) / speed / 1000) * FPS) + 1;
+        const framesDir = resolve(OUT, "frames", stem);
+        mkdirSync(framesDir, { recursive: true });
+        for (let f = 0; f < frames; f++) {
+          const t = Math.min(from + (f / FPS) * 1000 * speed, hold);
+          await evaluate(`window.__flow.seek(${t}); true`);
+          await screenshot(resolve(framesDir, `f${String(f).padStart(5, "0")}.png`));
+        }
+        process.stdout.write(`${frames} frames (${Math.round(from)}→${Math.round(hold)} ms) → ffmpeg … `);
+        shot.media = encode(framesDir, resolve(OUT, stem), file);
+        if (!KEEP_FRAMES) rmSync(framesDir, { recursive: true, force: true });
       }
-      await setScale(SCALE);
-      process.stdout.write(`${frames} frames → ffmpeg … `);
-      shot.media = encode(framesDir, resolve(OUT, stem), file);
-      if (!KEEP_FRAMES) rmSync(framesDir, { recursive: true, force: true });
     }
     shots.push(shot);
     console.log("ok");
@@ -345,25 +388,42 @@ if (!KEEP_FRAMES) rmSync(resolve(OUT, "frames"), { recursive: true, force: true 
 const { default: PptxGenJS } = await import("pptxgenjs");
 const pptx = new PptxGenJS();
 pptx.layout = "LAYOUT_WIDE"; // 13.333 × 7.5 in, 16:9
-pptx.title = "Experience Is Abundant. Knowledge Is Distilled.";
+pptx.title = TITLE;
 pptx.author = "Jeremy Adams · Neo4j";
 const full = { x: 0, y: 0, w: "100%", h: "100%" };
 for (const s of shots) {
   const slide = pptx.addSlide();
   slide.background = { color: "FFFFFF" };
+  const altText = s.alt || s.name;
   if (s.media?.mp4) {
     const cover = `image/png;base64,${readFileSync(s.media.cover).toString("base64")}`;
     slide.addMedia({ type: "video", path: s.media.mp4, cover, ...full });
   } else if (s.media?.gif) {
-    slide.addImage({ path: s.media.gif, ...full });
+    slide.addImage({ path: s.media.gif, altText, ...full });
   } else {
-    slide.addImage({ path: s.file, ...full });
+    slide.addImage({ path: s.file, altText, ...full });
   }
   if (s.notes) slide.addNotes(s.notes);
 }
-const pptxPath = resolve(OUT, "experience-deck.pptx");
-await pptx.writeFile({ fileName: pptxPath });
+
+// pptxgenjs has no slide transitions, so add them to the slide XML: a build
+// after the first fades in fast, like a Frag; a new slide cuts, as on stage.
+const require = createRequire(import.meta.url);
+const JSZip = require(createRequire(require.resolve("pptxgenjs")).resolve("jszip"));
+const zip = await JSZip.loadAsync(await pptx.write({ outputType: "nodebuffer" }));
+for (let k = 0; k < shots.length; k++) {
+  if (!BUILDS || shots[k].step === 0) continue;
+  const path = `ppt/slides/slide${k + 1}.xml`;
+  const xml = await zip.file(path).async("string");
+  zip.file(path, xml.replace("</p:clrMapOvr>", '</p:clrMapOvr><p:transition spd="fast"><p:fade/></p:transition>'));
+}
+const pptxPath = resolve(OUT, `${NAME}.pptx`);
+writeFileSync(pptxPath, await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+
 const animated = shots.filter((s) => s.media).length;
-console.log(`\n${shots.length} slides${animated ? ` (${animated} animated as ${VIDEO})` : ""} → ${pptxPath}`);
+const slideCount = new Set(shots.map((s) => s.n)).size;
+console.log(
+  `\n${slideCount} slides as ${shots.length} builds${animated ? ` (${animated} animated as ${VIDEO})` : ""} → ${pptxPath}`,
+);
 ws.close();
 cleanup();
