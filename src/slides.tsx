@@ -5,13 +5,13 @@ import { Slide, tokenize } from "./ui";
 import { Logo } from "./brand/Blobs";
 import { TraceStream } from "./diagrams/TraceStream";
 import { GraphPipeline } from "./diagrams/GraphPipeline";
-import { ErrorCompounds } from "./diagrams/ErrorCompounds";
 import { RetrievalCrowding } from "./diagrams/RetrievalCrowding";
 import { PRIMITIVE_ART } from "./diagrams/PrimitiveArt";
 import { ContextGraph } from "./diagrams/ContextGraph";
 import { ForkTree, Landscape } from "./diagrams/ForkTree";
 import { LoopVsPlan } from "./diagrams/LoopVsPlan";
 import desirePath from "./assets/desire-path.jpg";
+import threeWays from "./assets/three-ways.png";
 
 const centered: React.CSSProperties = {
   display: "flex",
@@ -28,30 +28,14 @@ const TitleSlide = () => (
   <Slide tone="navy">
     <Logo height={44} />
     <h1 style={{ maxWidth: 1350, fontSize: 76, lineHeight: 1.08 }}>
-      Optimizing Context Graph Agents with Deterministic Queries and Fast Decision Models
+      Context Graphs and Jev
     </h1>
     <p className="small byline" style={{ marginTop: 8, fontSize: 42 }}>
       Jeremy Adams · Neo4j
     </p>
     <p className="small byline" style={{ marginTop: 0, fontSize: 32, opacity: 0.8 }}>
-      NODES 2026
+      Nov 19, 2026
     </p>
-  </Slide>
-);
-
-// ── 2. Cold open ─────────────────────────────────────────────────────
-const ColdOpenSlide = () => (
-  <Slide tone="teal" className="statement">
-    <p className="claim" style={{ maxWidth: 1250 }}>
-      We are about to generate <em>billions</em> of agent trajectories.
-    </p>
-    <Frag at={1} className="cold-open-q">
-      <p className="lead">
-        What do we do
-        <br />
-        with them?
-      </p>
-    </Frag>
   </Slide>
 );
 
@@ -75,7 +59,7 @@ export const ShiftSlide = () => (
 // ── 4. Abundance / trace stream ──────────────────────────────────────
 const TraceSlide = () => (
   <Slide kicker="THE FLOOD" className="wide">
-    <h2>Every tool call, conversation, git commit, error, robot trace.</h2>
+    <h2>Every tool call, conversation, transaction, decsision.</h2>
     <div className="grow" style={centered}>
       <TraceStream />
     </div>
@@ -86,22 +70,15 @@ const TraceSlide = () => (
   </Slide>
 );
 
-// ── 5. The question / Nothing. ───────────────────────────────────────
-const AmnesiaSlide = () => (
-  <Slide tone="teal" blobs={false} kicker="THE QUESTION">
-    <div className="grow" style={{ ...centered, flexDirection: "column", alignItems: "flex-start", gap: 30 }}>
-      <p className="claim" style={{ maxWidth: 1250 }}>
-        If your agent finished 10,000 tasks yesterday, what does it know
-        today?
-      </p>
-      <Frag at={1}>
-        <p className="big-no">Nothing.</p>
-      </Frag>
-      <Frag at={2}>
-        <p className="lead" style={{ fontSize: 40 }}>
-          A brilliant new hire on their first day, every day. 
-        </p>
-      </Frag>
+// ── Overview / recap: three ways to decide a credit-limit request ────
+const ThreeWaysSlide = ({ kicker }: { kicker: string }) => (
+  <Slide kicker={kicker} className="wide">
+    <div className="grow" style={{ ...centered, minHeight: 0 }}>
+      <img
+        src={threeWays}
+        alt="Three ways to decide a credit-limit request: a Claude agent that chooses graph queries at runtime; Jev answering one Choice over a prefetched evidence bundle; and Jev answering one Noul per item while code computes policy facts and applies ordered guards"
+        style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: 12 }}
+      />
     </div>
   </Slide>
 );
@@ -219,50 +196,6 @@ export const DesirePathSlide = () => (
 // ACT 3 — THE DANGER
 // ═══════════════════════════════════════════════════════════════════
 
-// ── Thesis: store · distill · trace ─────────────────────────────────
-const PILLARS = [
-  { k: "Store", v: "as structure, so the right memory can be told from its look-alikes" },
-  { k: "Distill", v: "into skills that are tested, reused and pruned" },
-  { k: "Trace", v: "back to the runs that produced it" },
-];
-const ThesisSlide = () => (
-  <Slide tone="teal" blobs={false} kicker="THE ANSWER">
-    <div className="grow" style={{ ...centered, flexDirection: "column", alignItems: "flex-start", gap: 26 }}>
-      <p className="claim" style={{ maxWidth: 1350 }}>
-        It's not how much you remember.
-      </p>
-      <p className="lead" style={{ fontSize: 38, maxWidth: 1350 }}>
-        It's how you <em>store</em> it, what you <em>distill</em> it into,
-        and whether you can <em>trace</em> it back.
-      </p>
-      <Frag at={1}>
-        <div className="row tight thesis-pillars">
-          {PILLARS.map((p) => (
-            <div key={p.k} className="thesis-pillar">
-              <h3>{p.k}</h3>
-              <p>{p.v}</p>
-            </div>
-          ))}
-        </div>
-      </Frag>
-    </div>
-  </Slide>
-);
-
-// ── 14. Error compounds ──────────────────────────────────────────────
-const ErrorSlide = () => (
-  <Slide kicker="AND IT COMPOUNDS" className="wide">
-    <h2>An incorrect response might be forgotten. An incorrect memory compounds.</h2>
-    <div className="grow" style={centered}>
-      <ErrorCompounds />
-    </div>
-    <p className="small muted">
-      TrustMem names three ways a memory update goes wrong: omission,
-      corruption, hallucination (arXiv:2606.25161).
-    </p>
-  </Slide>
-);
-
 // ═══════════════════════════════════════════════════════════════════
 // ACT 4 — THE SHAPE OF KNOWLEDGE
 // ═══════════════════════════════════════════════════════════════════
@@ -278,7 +211,7 @@ const SpectrumSlide = () => {
   const step = useStep();
   const emphasized = step >= 1;
   return (
-    <Slide kicker="1 · STORE · WHAT SHOULD KNOWLEDGE LOOK LIKE?">
+    <Slide kicker="WHAT SHOULD KNOWLEDGE LOOK LIKE?">
       <h2>Several primitives are competing for this layer</h2>
       <div className="grow" style={{ ...centered, alignItems: "stretch" }}>
         <div className="spectrum">
@@ -833,7 +766,7 @@ const REFS: { href: string; label: string; desc: string }[] = [
     desc: "William Lyon, Neo4j: memory → distillation → grounded, governed skills.",
   },
 ];
-// ── Thank you: Neo4j ♥ NODES ───────────────────────────────────────
+// ── Thank you ───────────────────────────────────────
 const ThankYouSlide = () => (
   <Slide tone="navy" blobs={false} footer={false}>
     <div className="grow" style={{ ...centered, flexDirection: "column", gap: 56 }}>
@@ -841,7 +774,6 @@ const ThankYouSlide = () => (
       <div style={{ display: "flex", alignItems: "center", gap: 40 }}>
         <Logo height={64} />
         <span style={{ fontSize: 60, lineHeight: 1 }} aria-label="loves">❤️</span>
-        <span style={{ fontSize: 64, fontWeight: 700, letterSpacing: 2, lineHeight: 1 }}>NODES 2026</span>
       </div>
     </div>
   </Slide>
@@ -869,12 +801,9 @@ const ThanksSlide = () => (
 export const slides: SlideDef[] = [
   // Act 1 — the flood
   { render: () => <TitleSlide /> },
-  { steps: 2, render: () => <AmnesiaSlide /> },
+  { render: () => <ThreeWaysSlide kicker="THE OVERVIEW" /> },
   { render: () => <TraceSlide /> },
-  { steps: 1, render: () => <ColdOpenSlide /> },
   { steps: 2, render: () => <StoreItAllSlide /> },
-  { steps: 1, render: () => <ErrorSlide /> },
-  { steps: 1, render: () => <ThesisSlide /> },
   // Act 2 — store it as structure
   { steps: 1, render: () => <SpectrumSlide /> },
   { steps: 1, render: () => <ContextGraphSlide /> },
@@ -887,6 +816,7 @@ export const slides: SlideDef[] = [
   { steps: 1, render: () => <V3Slide /> },
   { steps: 1, render: () => <EvalsSlide /> },
   // Close
+  { render: () => <ThreeWaysSlide kicker="THE RECAP" /> },
   { render: () => <ThankYouSlide /> },
   { render: () => <ThanksSlide /> },
 ];

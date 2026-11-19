@@ -1,13 +1,13 @@
-# Speaker notes: *Optimizing Context Graph Agents with Deterministic Queries and Fast Decision Models*
+# Speaker notes: *Context Graphs and Jev*
 
-NODES 2026 · Jeremy Adams. Branch `jev`, cut from `devoxx`. Slides 2–11 are unchanged from the
+Jeremy Adams. Branch `jev`, cut from `devoxx`. Slides 2–11 are unchanged from the
 Devoxx talk; their notes are in `speaker-notes.md`. Slide numbers in that file follow the older
 `best` order, so match them by title. Notes below cover the slides that are new or changed. The
 demo is `jpadams/context-graph-demo`, branch `jev`. Its chat toggle has the same versions.
 
 | # | Slide | Status |
 |---|---|---|
-| 1 | Title | changed: new title, NODES 2026 |
+| 1 | Title | changed: new title |
 | 2–10 | The flood → why graphs keep appearing | unchanged |
 | 11 | Overlay the sessions and a path wears in (fork tree) | unchanged |
 | 12 | Watch the agent, then pave the path it wore in | changed: version 1 → version 2 |
@@ -15,7 +15,7 @@ demo is `jpadams/context-graph-demo`, branch `jev`. Its chat toggle has the same
 | 14 | Version 2 · easy to fool yourself | new |
 | 15 | Version 3 · Jev judges, code decides | new |
 | 16 | What the evals say | new |
-| 17 | Thank you · NODES 2026 | changed |
+| 17 | Thank you | changed |
 | 18 | Further reading | Jev sources added |
 
 Removed from the Devoxx deck: the memory-vs-skills divider, search & prune, the learning loop,
@@ -90,4 +90,4 @@ the policy down bought the accuracy. Breaking up the monolith bought:
 These are synthetic cases with my own labels, so the numbers are directional, not a benchmark.
 
 ### 17 · Thank you.
-Thank you, NODES. The demo and every source are on the next slide.
+Thank you. The demo and every source are on the next slide.

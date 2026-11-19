@@ -1,7 +1,7 @@
 import "./diagrams.css";
 
 /**
- * Demo cue: version 1 (left) and version 2 (right) of the NODES context-graph demo.
+ * Demo cue: version 1 (left) and version 2 (right) of the context-graph demo.
  * Tool chips are the stage-1 MCP tool set of jpadams/context-graph-demo (branch jev);
  * USED marks the tools Claude actually called on the 14 labeled cases (cases that used
  * each tool), the desire path that became the fixed evidence plan.
