@@ -55,13 +55,13 @@ export const LoopVsPlan = () => (
         <marker id="lp-head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
           <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--fg-tertiary)" />
         </marker>
-        <marker id="lp-head-coral" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--coral)" />
+        <marker id="lp-head-llm" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--llm)" />
         </marker>
       </defs>
 
       {/* ── left: LLM with tools in a loop ── */}
-      <text className="lp-head" x={20} y={28}>1 · Claude with tools in a loop</text>
+      <text className="lp-head v1" x={20} y={28}>1 · Claude with tools in a loop</text>
       <rect className="lp-mcp" x={MCP.x} y={MCP.y} width={MCP.w} height={MCP.h} rx={16} />
       <text className="lp-mcp-label" x={MCP.x + 14} y={MCP.y + 24}>MCP · context-graph</text>
       <text className="lp-used-key" x={MCP.x + MCP.w - 14} y={MCP.y + 24} textAnchor="end">cases that used it, of 14</text>
@@ -97,14 +97,14 @@ export const LoopVsPlan = () => (
       <text className="lp-note" x={232} y={128} textAnchor="middle">which tool next?</text>
       <path className="lp-arrow" d={`M ${MCP.x - 8} 350 C 260 370, 230 370, ${LLM.x + 50} ${LLM.y + 50}`} markerEnd="url(#lp-head)" />
       <text className="lp-note" x={170} y={392} textAnchor="middle">result → read → decide again</text>
-      <path className="lp-loop" d={`M ${LLM.x - 40} ${LLM.y + 58} C ${LLM.x - 140} ${LLM.y + 120}, ${LLM.x - 140} ${LLM.y - 120}, ${LLM.x - 40} ${LLM.y - 58}`} markerEnd="url(#lp-head-coral)" />
+      <path className="lp-loop" d={`M ${LLM.x - 40} ${LLM.y + 58} C ${LLM.x - 140} ${LLM.y + 120}, ${LLM.x - 140} ${LLM.y - 120}, ${LLM.x - 40} ${LLM.y - 58}`} markerEnd="url(#lp-head-llm)" />
       <text className="lp-caption" x={20} y={H - 18}>The model chooses the path, every run. A few tools do the work.</text>
 
       {/* divider */}
       <line className="lp-divider" x1={720} y1={50} x2={720} y2={H - 40} />
 
       {/* ── right: code plus a classifier model ── */}
-      <text className="lp-head" x={PX - 20} y={28}>2 · 10 queries + one Jev Choice</text>
+      <text className="lp-head v2" x={PX - 20} y={28}>2 · 10 queries + one Jev Choice</text>
       {PLAN.map((p, i) => (
         <g key={i}>
           <rect className={`lp-step ${p.k}`} x={PX} y={py(i)} width={PW} height={PH} rx={12} />
@@ -115,7 +115,7 @@ export const LoopVsPlan = () => (
           ) : null}
         </g>
       ))}
-      <path className="lp-arrow dashed" d={`M ${PX + PW + 6} ${py(4) + PH / 2} L ${PX + PW + 70} ${py(4) + PH / 2}`} markerEnd="url(#lp-head)" />
+      <path className="lp-arrow dashed llm" d={`M ${PX + PW + 6} ${py(4) + PH / 2} L ${PX + PW + 70} ${py(4) + PH / 2}`} markerEnd="url(#lp-head)" />
       <text className="lp-esc" x={PX + PW + 78} y={py(4) + PH / 2 - 4}>escalate</text>
       <text className="lp-esc" x={PX + PW + 78} y={py(4) + PH / 2 + 16}>to an LLM</text>
       <text className="lp-caption" x={PX - 20} y={H - 18}>Code fixes the path. One Jev Choice reads it all and decides.</text>

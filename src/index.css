@@ -33,6 +33,14 @@
 
   --navy-deep: #012c45;
 
+  /* Color language for the demo slides (versions 1–3):
+     LLM (Claude) = terracotta · code = green · Jev = amber · reject/problem = coral.
+     Each version also has an identity color for headings and lanes. */
+  --llm: #a44f3c;  --llm-bg: #f8eae5;  --llm-ink: #823c2e;
+  --code: var(--green); --code-bg: #eaf2e2; --code-ink: var(--green-ink);
+  --jev: var(--amber);  --jev-bg: #fff4dc;  --jev-ink: #a76a00;
+  --v1: var(--llm); --v2: #3f8a95; --v3: var(--navy);
+
   /* Light-slide tokens */
   --fg: var(--ink);
   --fg-secondary: var(--ink-2);
@@ -284,6 +292,8 @@ code, pre, kbd { font-family: var(--font-mono); }
 .card.bad { border-color: var(--coral); background: rgba(212, 51, 0, 0.05); }
 .card.good { border-color: var(--green); background: rgba(111, 166, 70, 0.08); }
 .card.good h3 { color: var(--green-ink); }
+.card.llm { border-color: var(--llm); background: var(--llm-bg); }
+.card.llm h3 { color: var(--llm-ink); }
 .tag {
   display: inline-block;
   font-family: var(--font-sans);
@@ -437,8 +447,8 @@ code, pre, kbd { font-family: var(--font-mono); }
 .steps .n { font-family: var(--font-sans); font-weight: 100; font-size: 34px; line-height: 1; color: var(--teal); }
 .steps .kind { font-family: var(--font-sans); font-weight: 700; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-tertiary); }
 .steps .kind.script { color: var(--green-ink); }
-.steps .kind.judge { color: #b86e00; }
-.steps .kind.route { color: #3746b0; }
+.steps .kind.judge { color: var(--jev-ink); }
+.steps .kind.route { color: var(--code-ink); }
 .steps .what { font-size: 19px; line-height: 1.35; color: var(--fg); margin: 0; }
 .steps .what code { font-family: var(--font-mono); font-size: 15px; white-space: nowrap; color: var(--fg-secondary); background: #fff; border: 1px solid var(--fg-border); border-radius: 6px; padding: 1px 7px; }
 .steps li.hot { border-color: var(--green); background: #eff5ea; }
@@ -537,8 +547,8 @@ code, pre, kbd { font-family: var(--font-mono); }
 .aip-label .n { grid-row: span 2; font-family: var(--font-sans); font-weight: 100; font-size: 30px; line-height: 1; color: var(--teal); }
 .aip-label .kind { font-family: var(--font-sans); font-weight: 700; font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-tertiary); }
 .aip-label .kind.script { color: var(--green-ink); }
-.aip-label .kind.judge { color: #b86e00; }
-.aip-label .kind.route { color: #3746b0; }
+.aip-label .kind.judge { color: var(--jev-ink); }
+.aip-label .kind.route { color: var(--code-ink); }
 .aip-label .t { font-size: 20px; font-weight: 600; color: var(--fg); line-height: 1.2; }
 .aip-pre { margin: 0; font-family: var(--font-mono); font-size: 16px; line-height: 1.4; white-space: pre; color: var(--fg); }
 .aip-pre .tk-kw { color: #8e3f9e; }

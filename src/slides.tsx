@@ -10,8 +10,8 @@ import { PRIMITIVE_ART } from "./diagrams/PrimitiveArt";
 import { ContextGraph } from "./diagrams/ContextGraph";
 import { ForkTree, Landscape } from "./diagrams/ForkTree";
 import { LoopVsPlan } from "./diagrams/LoopVsPlan";
+import { ThreeWays } from "./diagrams/ThreeWays";
 import desirePath from "./assets/desire-path.jpg";
-import threeWays from "./assets/three-ways.png";
 
 const centered: React.CSSProperties = {
   display: "flex",
@@ -71,17 +71,17 @@ const TraceSlide = () => (
 );
 
 // ── Overview / recap: three ways to decide a credit-limit request ────
-const ThreeWaysSlide = ({ kicker }: { kicker: string }) => (
-  <Slide kicker={kicker} className="wide">
-    <div className="grow" style={{ ...centered, minHeight: 0 }}>
-      <img
-        src={threeWays}
-        alt="Three ways to decide a credit-limit request: a Claude agent that chooses graph queries at runtime; Jev answering one Choice over a prefetched evidence bundle; and Jev answering one Noul per item while code computes policy facts and applies ordered guards"
-        style={{ maxWidth: "100%", maxHeight: "100%", objectFit: "contain", borderRadius: 12 }}
-      />
-    </div>
-  </Slide>
-);
+const ThreeWaysSlide = ({ kicker, crossChoice = false }: { kicker: string; crossChoice?: boolean }) => {
+  const step = useStep();
+  return (
+    <Slide kicker={kicker} className="wide">
+      <h2>Three ways to decide a credit-limit request</h2>
+      <div className="grow" style={{ ...centered, minHeight: 0 }}>
+        <ThreeWays crossed={crossChoice && step >= 1 ? ["choice"] : []} />
+      </div>
+    </Slide>
+  );
+};
 
 // ── 6. "Just store everything" ───────────────────────────────────────
 const StoreItAllSlide = () => {
@@ -241,7 +241,7 @@ const SpectrumSlide = () => {
 
 // ── 17. Why graphs keep appearing ────────────────────────────────────
 const GraphSlide = () => (
-  <Slide kicker="WHY GRAPHS KEEP APPEARING" className="wide">
+  <Slide kicker="BACKUP · WHY GRAPHS KEEP APPEARING" className="wide">
     <h2>The graph holds memory and is the workbench.</h2>
     <div className="grow" style={centered}>
       <GraphPipeline />
@@ -415,7 +415,7 @@ const DeterministicSlide = () => {
             </p>
             <Frag at={2}>
               <div className="stat-pair">
-                <div className="card">
+                <div className="card llm">
                   <h3>Tool-loop agent</h3>
                   <div className="stat"><span>mean wall time</span><b>68 s</b></div>
                   <div className="stat"><span>tool calls per run</span><b>5.3</b></div>
@@ -619,9 +619,9 @@ const EvalsSlide = () => (
       <thead>
         <tr>
           <th />
-          <th>1 · Claude + tools</th>
-          <th>2 · 10 queries + one Jev Choice</th>
-          <th className="win">3 · Jev judges, code decides</th>
+          <th className="v1">1 · Claude + tools</th>
+          <th className="v2">2 · 10 queries + one Jev Choice</th>
+          <th className="v3">3 · Jev judges, code decides</th>
         </tr>
       </thead>
       <tbody>
@@ -807,7 +807,6 @@ export const slides: SlideDef[] = [
   // Act 2 — store it as structure
   { steps: 1, render: () => <SpectrumSlide /> },
   { steps: 1, render: () => <ContextGraphSlide /> },
-  { steps: 1, render: () => <GraphSlide /> },
   // Act 3 — distill it into skills
   { steps: 1, render: () => <ForkTreeSlide /> },
   { render: () => <LoopVsPlanSlide /> },
@@ -816,7 +815,9 @@ export const slides: SlideDef[] = [
   { steps: 1, render: () => <V3Slide /> },
   { steps: 1, render: () => <EvalsSlide /> },
   // Close
-  { render: () => <ThreeWaysSlide kicker="THE RECAP" /> },
+  { steps: 1, render: () => <ThreeWaysSlide kicker="THE RECAP" crossChoice /> },
   { render: () => <ThankYouSlide /> },
   { render: () => <ThanksSlide /> },
+  // Backup
+  { steps: 1, render: () => <GraphSlide /> },
 ];

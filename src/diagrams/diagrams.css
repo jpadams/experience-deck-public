@@ -2,7 +2,7 @@
    stage design units via --flow-u unless noted. Diagrams are drawn for the
    light slide surface (var(--fg) etc. from index.css). */
 .dg-svg text { font-family: var(--font-sans); font-weight: 600; font-size: 7px; fill: var(--fg-secondary); letter-spacing: 0.06em; }
-.dg-svg .wire { stroke: var(--fg-border); stroke-width: 1.4; vector-effect: non-scaling-stroke; fill: none; }
+.dg-svg .wire { stroke: var(--fg-border); stroke-width: 1.4; fill: none; }
 .dg-svg .label { font-size: 7.5px; fill: var(--fg-tertiary); letter-spacing: 0.1em; text-transform: uppercase; }
 .dg-solo { width: 1040px; max-width: 100%; align-self: center; }
 .dg-wide { width: 1200px; max-width: 100%; align-self: center; }
@@ -139,7 +139,7 @@ path.pl-loop, .pl-loop path { stroke: var(--coral); stroke-width: 1.8; fill: non
 /* ── Search & prune: fan-out, prune in place, converge (1400u stage, units are px) */
 .sp-svg .label { font-size: 13px; letter-spacing: 0.14em; }
 .sp-svg .wire { stroke-width: 2; }
-.sp-lit { stroke: var(--teal); stroke-width: 3; fill: none; vector-effect: non-scaling-stroke; transition: stroke 300ms ease; }
+.sp-lit { stroke: var(--teal); stroke-width: 3; fill: none; transition: stroke 300ms ease; }
 .sp-lit.ok { stroke: var(--green-ink); }
 .sp-node {
   border: 2.5px solid var(--fg-tertiary);
@@ -264,7 +264,7 @@ path.pl-loop, .pl-loop path { stroke: var(--coral); stroke-width: 1.8; fill: non
 
 /* ── Fork tree: many sessions, one well-worn path (1400u stage, units are px) */
 .ft-svg .label { font-size: 13px; letter-spacing: 0.14em; }
-.ft-edge { fill: none; stroke: var(--teal); stroke-width: 1.6; stroke-linecap: round; vector-effect: non-scaling-stroke; transition: stroke 300ms ease; }
+.ft-edge { fill: none; stroke: var(--teal); stroke-width: 1.6; stroke-linecap: round; transition: stroke 300ms ease; }
 .ft-dot {
   width: 16px; height: 16px; border-radius: 50%;
   background: var(--teal); border: 2.5px solid #fff;
@@ -493,26 +493,29 @@ path.pl-loop, .pl-loop path { stroke: var(--coral); stroke-width: 1.8; fill: non
 
 /* ── Loop vs plan: demo cue (1400u, units are px) */
 .lp-svg .lp-head { font-family: var(--font-sans); font-weight: 700; font-size: 16px; letter-spacing: 0.14em; text-transform: uppercase; fill: var(--teal); }
-.lp-mcp { fill: #f4f0fb; stroke: #b9a5dc; stroke-width: 2; }
-.lp-svg .lp-mcp-label { font-family: var(--font-mono); font-size: 14px; font-weight: 700; fill: #6a3fb0; letter-spacing: 0.02em; }
+.lp-svg .lp-head.v1 { fill: var(--v1); }
+.lp-svg .lp-head.v2 { fill: var(--v2); }
+.lp-mcp { fill: var(--paper); stroke: var(--fg-border); stroke-width: 2; }
+.lp-svg .lp-mcp-label { font-family: var(--font-mono); font-size: 14px; font-weight: 700; fill: var(--fg-secondary); letter-spacing: 0.02em; }
 .lp-tool { fill: #e6eafc; stroke: none; }
 .lp-svg .lp-tool-t { font-family: var(--font-mono); font-size: 12.5px; font-weight: 500; fill: #3746b0; letter-spacing: 0; }
-.lp-llm { fill: var(--navy); }
+.lp-llm { fill: var(--llm); }
 .lp-svg .lp-llm-t { font-family: var(--font-sans); font-size: 30px; font-weight: 700; fill: #fff; letter-spacing: 0.04em; }
-.lp-svg .lp-llm-s { font-family: var(--font-mono); font-size: 11px; font-weight: 500; fill: var(--cyan); letter-spacing: 0; }
+.lp-svg .lp-llm-s { font-family: var(--font-mono); font-size: 11px; font-weight: 500; fill: rgba(255,255,255,0.85); letter-spacing: 0; }
 .lp-arrow { fill: none; stroke: var(--fg-tertiary); stroke-width: 2.4; }
 .lp-arrow.dashed { stroke-dasharray: 6 5; }
-.lp-loop { fill: none; stroke: var(--coral); stroke-width: 3; }
+.lp-loop { fill: none; stroke: var(--llm); stroke-width: 3; }
 .lp-svg .lp-note { font-family: var(--font-sans); font-size: 14px; font-weight: 600; fill: var(--fg-secondary); letter-spacing: 0.02em; }
 .lp-svg .lp-caption { font-family: var(--font-sans); font-size: 19px; font-weight: 600; fill: var(--fg); letter-spacing: 0; }
 .lp-divider { stroke: var(--fg-border); stroke-width: 2; stroke-dasharray: 2 8; stroke-linecap: round; }
-.lp-step.code { fill: #eaf2e2; stroke: var(--green); stroke-width: 2; }
-.lp-step.jev { fill: #fff4dc; stroke: var(--amber); stroke-width: 3; }
+.lp-step.code { fill: var(--code-bg); stroke: var(--code); stroke-width: 2; }
+.lp-step.jev { fill: var(--jev-bg); stroke: var(--jev); stroke-width: 3; }
 .lp-svg .lp-step-t { font-family: var(--font-sans); font-size: 18px; font-weight: 700; letter-spacing: 0.02em; }
 .lp-svg .lp-step-t.code { fill: var(--green-ink); }
-.lp-svg .lp-step-t.jev { fill: #a76a00; }
+.lp-svg .lp-step-t.jev { fill: var(--jev-ink); }
 .lp-svg .lp-step-d { font-family: var(--font-mono); font-size: 14px; font-weight: 500; fill: var(--fg-secondary); letter-spacing: 0; }
-.lp-svg .lp-esc { font-family: var(--font-sans); font-size: 14px; font-weight: 600; fill: var(--fg-secondary); letter-spacing: 0.02em; }
+.lp-arrow.llm { stroke: var(--llm); }
+.lp-svg .lp-esc { font-family: var(--font-sans); font-size: 14px; font-weight: 600; fill: var(--llm-ink); letter-spacing: 0.02em; }
 
 /* ── Jev deck: versions 2 and 3, evals ───────────────────────────── */
 .v2-card { border-color: var(--coral); border-left-color: var(--coral); }
@@ -520,22 +523,22 @@ path.pl-loop, .pl-loop path { stroke: var(--coral); stroke-width: 1.8; fill: non
 .card.compact.v2-card { padding: 18px 24px 20px; gap: 6px; }
 .card.compact.v2-card h3 { font-size: 27px; }
 .card.compact.v2-card p { font-size: 22px; line-height: 1.4; }
-.v2-q { margin: 0; padding: 16px 22px; border-left: 5px solid var(--teal); background: rgba(10, 97, 144, 0.06); border-radius: 0 12px 12px 0; font-size: 24px; line-height: 1.4; color: var(--fg); }
+.v2-q { margin: 0; padding: 16px 22px; border-left: 5px solid var(--v2); background: rgba(63, 138, 149, 0.08); border-radius: 0 12px 12px 0; font-size: 24px; line-height: 1.4; color: var(--fg); }
 .v2-q.big { font-family: var(--font-display); font-size: 40px; line-height: 1.2; font-weight: 700; color: var(--navy); }
 .v2-q cite { display: block; margin-top: 8px; font-family: var(--font-sans); font-style: normal; font-size: 16px; font-weight: 500; color: var(--fg-secondary); }
 
 .v3-flow { display: flex; gap: 22px; align-items: stretch; min-height: 0; }
 .v3-col { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.v3-src { font-size: 14px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--teal); }
+.v3-src { font-size: 14px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--v3); }
 .v3-box { border-radius: 14px; padding: 10px 14px 12px; display: flex; flex-wrap: wrap; gap: 7px; }
-.v3-box.code { background: #eaf2e2; border: 2px solid var(--green); }
-.v3-box.jev { background: #fff4dc; border: 3px solid var(--amber); }
+.v3-box.code { background: var(--code-bg); border: 2px solid var(--code); }
+.v3-box.jev { background: var(--jev-bg); border: 3px solid var(--jev); }
 .v3-h { width: 100%; font-weight: 700; font-size: 18px; margin-bottom: 2px; }
 .v3-box.code .v3-h { color: var(--green-ink); }
-.v3-box.jev .v3-h { color: #a76a00; }
+.v3-box.jev .v3-h { color: var(--jev-ink); }
 .v3-chip { font-size: 15.5px; padding: 5px 10px; border-radius: 8px; background: #fff; line-height: 1.3; }
 .v3-chip.jev { width: 100%; }
-.v3-chip code { font-family: var(--font-mono); font-size: 14px; color: #a76a00; }
+.v3-chip code { font-family: var(--font-mono); font-size: 14px; color: var(--jev-ink); }
 .v3-arrow { align-self: center; font-size: 44px; color: var(--fg-tertiary); }
 .v3-guard { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border-radius: 12px; border: 2px solid var(--fg-border); background: var(--bg); }
 .v3-guard .n { font-weight: 700; font-size: 20px; color: var(--fg-tertiary); min-width: 16px; }
@@ -543,21 +546,58 @@ path.pl-loop, .pl-loop path { stroke: var(--coral); stroke-width: 1.8; fill: non
 .v3-gi { font-size: 15.5px; color: var(--fg-secondary); line-height: 1.35; }
 .v3-guard.rej { border-color: var(--coral); } .v3-guard.rej .v3-gh { color: var(--coral); }
 .v3-guard.esc { border-color: var(--green); } .v3-guard.esc .v3-gh { color: var(--green-ink); }
-.v3-guard.jev { border-color: var(--amber); } .v3-guard.jev .v3-gh { color: #a76a00; }
-.v3-guard.ok { border-color: var(--teal); } .v3-guard.ok .v3-gh { color: var(--teal); }
+.v3-guard.jev { border-color: var(--jev); } .v3-guard.jev .v3-gh { color: var(--jev-ink); }
+.v3-guard.ok { border-color: var(--v3); } .v3-guard.ok .v3-gh { color: var(--v3); }
 .v3-trace { margin-top: 14px; padding: 12px 18px; border-radius: 12px; background: var(--navy); color: #fff; font-size: 18px; line-height: 1.45; }
 .v3-trace code { font-family: var(--font-mono); font-size: 15px; color: var(--cyan); }
 .v3-tag { font-family: var(--font-mono); font-size: 15px; background: var(--amber); color: var(--navy-deep); padding: 2px 8px; border-radius: 6px; font-weight: 700; }
 
 .v-table { width: 100%; border-collapse: collapse; font-size: 22px; }
 .v-table th { text-align: left; font-size: 18px; font-weight: 700; color: var(--fg-secondary); padding: 10px 14px; border-bottom: 2px solid var(--fg-border); }
+.v-table th.v1, .v-table th.v2, .v-table th.v3 { border-top: 6px solid; }
+.v-table th.v1 { color: var(--v1); border-top-color: var(--v1); }
+.v-table th.v2 { color: var(--v2); border-top-color: var(--v2); }
+.v-table th.v3 { color: var(--v3); border-top-color: var(--v3); }
 .v-table td { padding: 14px; border-bottom: 1px solid var(--fg-border); }
 .v-table td.l { font-weight: 600; color: var(--fg); width: 28%; }
 .v-table .win { background: rgba(111, 166, 70, 0.1); color: var(--green-ink); font-weight: 700; }
-.lp-tool.used { fill: #ffe6da; stroke: var(--coral); stroke-width: 2; }
+.lp-tool.used { fill: var(--llm-bg); stroke: var(--llm); stroke-width: 2; }
 .lp-tool.unused { fill: #eef0f6; }
 .lp-svg .lp-tool-t.unused { fill: #9aa0bd; }
-.lp-svg .lp-tool-t.used { fill: #8a2200; font-weight: 700; }
-.lp-used-b { fill: var(--coral); }
+.lp-svg .lp-tool-t.used { fill: var(--llm-ink); font-weight: 700; }
+.lp-used-b { fill: var(--llm); }
 .lp-svg .lp-used-n { font-family: var(--font-sans); font-size: 12px; font-weight: 800; fill: #fff; }
-.lp-svg .lp-used-key { font-family: var(--font-sans); font-size: 12px; font-weight: 600; fill: var(--coral); }
+.lp-svg .lp-used-key { font-family: var(--font-sans); font-size: 12px; font-weight: 600; fill: var(--llm-ink); }
+
+/* ── Three ways to decide (ThreeWays.tsx) ─────────────────────────── */
+.tw { display: flex; flex-direction: column; gap: 18px; width: 100%; }
+.tw-lane { --lane: var(--teal); border: 2px solid var(--lane); border-radius: 16px; background: var(--paper); overflow: hidden; transition: opacity 0.3s; }
+.tw-lane[data-dim="true"] { opacity: 0.28; }
+.tw-lane.agent { --lane: var(--v1); --lane-bg: var(--llm-bg); }
+.tw-lane.choice { --lane: var(--v2); --lane-bg: #e8f4f5; }
+.tw-lane.noul { --lane: var(--v3); --lane-bg: #e6eef3; }
+.tw-lane header { display: flex; align-items: baseline; gap: 18px; padding: 7px 18px; background: var(--lane); color: #fff; }
+.tw-lt { font-family: var(--font-display); font-weight: 700; font-size: 24px; }
+.tw-note { font-size: 15px; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.85; }
+.tw-row { display: flex; align-items: center; gap: 12px; padding: 12px 16px; }
+.tw-stack { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.tw-box { min-width: 0; border-radius: 12px; padding: 9px 14px; background: #fff; border: 2px solid var(--fg-border); }
+.tw-box.agent { background: var(--llm); color: #fff; }
+.tw-box.agent .tw-bs { color: rgba(255, 255, 255, 0.85); }
+.tw-box.code { background: var(--code-bg); border-color: var(--code); }
+.tw-box.jev { background: var(--jev-bg); border-color: var(--jev); }
+.tw-box.out { background: var(--lane-bg); border-color: var(--lane); }
+.tw-box.out .tw-bt { color: var(--lane); }
+.tw-bt { font-weight: 700; font-size: 22px; line-height: 1.2; }
+.tw-bs { font-size: 17px; line-height: 1.3; color: var(--fg-secondary); margin-top: 2px; }
+.tw-arrow { flex: none; font-size: 30px; color: var(--fg-tertiary); }
+.slide .tw-guards { margin: 4px 0 4px; padding-left: 24px; gap: 1px; }
+.slide .tw-guards li { font-size: 17px; line-height: 1.35; color: var(--fg); }
+.slide .tw-guards li::marker { color: var(--code-ink); font-weight: 700; }
+
+/* Red two-stroke X over a lane; strokes draw in one after the other. */
+.tw-lane { position: relative; }
+.tw-x { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.tw-x line { stroke: #d01c1c; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.35s ease-out; }
+.tw-lane[data-crossed="true"] .tw-x line { stroke-dashoffset: 0; }
+.tw-lane[data-crossed="true"] .tw-x line:nth-child(2) { transition-delay: 0.3s; }
