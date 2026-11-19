@@ -4,8 +4,6 @@ import { Frag, useStep } from "./deck";
 import { Slide, tokenize } from "./ui";
 import { Logo } from "./brand/Blobs";
 import { TraceStream } from "./diagrams/TraceStream";
-import { SearchPrune } from "./diagrams/SearchPrune";
-import { LearningLoop } from "./diagrams/LearningLoop";
 import { GraphPipeline } from "./diagrams/GraphPipeline";
 import { ErrorCompounds } from "./diagrams/ErrorCompounds";
 import { RetrievalCrowding } from "./diagrams/RetrievalCrowding";
@@ -167,29 +165,6 @@ export const TerminologySlide = () => (
   </Slide>
 );
 
-// ── 8. Search & prune ────────────────────────────────────────────────
-const SearchPruneSlide = () => (
-  <Slide kicker="WHAT LEARNING ACTUALLY LOOKS LIKE" className="wide">
-    <h2>Learning is search, then pruning.</h2>
-    <div className="grow" style={centered}>
-      <SearchPrune />
-    </div>
-    <p className="small muted">
-      BREW runs a tree search over candidate recipes and keeps only the
-      ones that raise task reward. SKILL-KD diffs a failed trajectory
-      against a successful one and distills the discrepancy into a skill
-      patch. The failures aren't waste — they're the raw material. The
-      recipe is what's left.
-    </p>
-    <p className="tiny muted">
-      Vocabulary: a <strong>trace</strong> is a record of what happened; a{" "}
-      <strong>trajectory</strong> is the path taken while pursuing a goal —
-      observations, decisions, actions, corrections, outcome. A Claude Code
-      session, a browser agent and a robot arm are the same shape of evidence.
-    </p>
-  </Slide>
-);
-
 // ── 8b. Fork tree: many sessions, one well-worn path ────────────────
 const ForkTreeSlide = () => (
     <Slide kicker="THE SAME TASK, MANY SESSIONS" className="wide">
@@ -240,40 +215,6 @@ export const DesirePathSlide = () => (
   </Slide>
 );
 
-// ── 11. The learning loop ────────────────────────────────────────────
-const LoopSlide = () => (
-  <Slide kicker="THE LOOP" className="wide">
-    <h2>Every run should make the next one shorter.</h2>
-    <div className="grow" style={centered}>
-      <LearningLoop />
-    </div>
-    <p className="small muted">
-      Illustrative numbers. Reported: BREW cuts steps 10–15% and lifts
-      success 10–20%; Agent Memory Distillation lifts 4–8B students +27.2pp
-      on AppWorld; ReMe prunes what stops earning its keep so the store
-      stays small.
-    </p>
-  </Slide>
-);
-
-// ── 12. Frozen model + living knowledge ──────────────────────────────
-const FrozenSlide = () => (
-  <Slide tone="cream" className="statement">
-    <p className="claim" style={{ maxWidth: 1300 }}>
-      A frozen 8B model with a <em>living knowledge layer</em> edges out a
-      memoryless 14B.
-    </p>
-    <Frag at={1}>
-      <p className="small muted" style={{ marginTop: 26, maxWidth: 1100, fontSize: 22 }}>
-        Qwen3-8B + ReMe: 55.0% vs Qwen3-14B: 54.7% avg Pass@4 (arXiv:2512.10696).
-        4–8B students given hierarchical teacher memory: +27.2pp on AppWorld
-        (arXiv:2608.07169). The knowledge layer is doing work the parameters
-        can't.
-      </p>
-    </Frag>
-  </Slide>
-);
-
 // ═══════════════════════════════════════════════════════════════════
 // ACT 3 — THE DANGER
 // ═══════════════════════════════════════════════════════════════════
@@ -318,21 +259,6 @@ const ErrorSlide = () => (
     <p className="small muted">
       TrustMem names three ways a memory update goes wrong: omission,
       corruption, hallucination (arXiv:2606.25161).
-    </p>
-  </Slide>
-);
-
-// ── Act 2 divider: memory vs skills ──────────────────────────────────
-const MemorySkillsDividerSlide = () => (
-  <Slide tone="cream" className="statement" kicker="2 · DISTILL">
-    <p className="lead">
-      Memory tells you what happened.
-      <br />
-      Skills tell you what to do.
-    </p>
-    <p className="small muted" style={{ marginTop: 18, fontSize: 22 }}>
-      Distillation is the compiler between them. — William Lyon,{" "}
-      <em>Actionable Knowledge with Context Graphs</em>
     </p>
   </Slide>
 );
@@ -819,25 +745,6 @@ export const AnalogySlide = () => (
 // CLOSE
 // ═══════════════════════════════════════════════════════════════════
 
-// ── 21. Closing ───────────────────────────────────────────────────────
-const ClosingSlide = () => (
-  <Slide tone="teal" blobs={false} kicker="THE LESSON">
-    <div className="grow" style={{ ...centered, flexDirection: "column", alignItems: "flex-start", gap: 26 }}>
-      <p className="claim" style={{ maxWidth: 1460, fontSize: 72 }}>
-        Once you know how, <em>put it in code.</em>
-      </p>
-<p></p>
-<p></p>
-<p></p>
-<p></p>
-      <p className="lead" style={{ fontSize: 36, maxWidth: 1460 }}>
-        Your agent is brilliant, but it doesn't need to solve the same
-        problem over and over.
-      </p>
-    </div>
-  </Slide>
-);
-
 // ── 22. Thanks / further reading ─────────────────────────────────────
 const REFS: { href: string; label: string; desc: string }[] = [
   {
@@ -973,18 +880,13 @@ export const slides: SlideDef[] = [
   { steps: 1, render: () => <ContextGraphSlide /> },
   { steps: 1, render: () => <GraphSlide /> },
   // Act 3 — distill it into skills
-  { render: () => <MemorySkillsDividerSlide /> },
-  { steps: 1, render: () => <SearchPruneSlide /> },
   { steps: 1, render: () => <ForkTreeSlide /> },
   { render: () => <LoopVsPlanSlide /> },
   { steps: 2, render: () => <DeterministicSlide /> },
   { steps: 2, render: () => <V2CritiqueSlide /> },
   { steps: 1, render: () => <V3Slide /> },
   { steps: 1, render: () => <EvalsSlide /> },
-  { steps: 1, render: () => <LoopSlide /> },
-  { steps: 1, render: () => <FrozenSlide /> },
   // Close
-  { render: () => <ClosingSlide /> },
   { render: () => <ThankYouSlide /> },
   { render: () => <ThanksSlide /> },
 ];

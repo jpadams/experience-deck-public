@@ -1,29 +1,29 @@
 # Speaker notes: *Optimizing Context Graph Agents with Deterministic Queries and Fast Decision Models*
 
-NODES 2026 · Jeremy Adams. Branch `jev`, cut from `devoxx`. Slides 2–13 and 19–20 (old 16–17)
-are unchanged from the Devoxx talk; their notes are in `speaker-notes.md`. Slide numbers in that
-file follow the older `best` order, so match them by title. Notes below cover the slides that are
-new or changed. The demo is `jpadams/context-graph-demo`, branch `jev`. Its chat toggle has the
-same three versions.
+NODES 2026 · Jeremy Adams. Branch `jev`, cut from `devoxx`. Slides 2–11 are unchanged from the
+Devoxx talk; their notes are in `speaker-notes.md`. Slide numbers in that file follow the older
+`best` order, so match them by title. Notes below cover the slides that are new or changed. The
+demo is `jpadams/context-graph-demo`, branch `jev`. Its chat toggle has the same versions.
 
 | # | Slide | Status |
 |---|---|---|
 | 1 | Title | changed: new title, NODES 2026 |
-| 2–13 | The flood → fork tree | unchanged |
-| 14 | Watch the agent, then pave the path it wore in | changed: version 1 → version 2 |
-| 15 | Version 2 · run the whole plan, every time | kicker changed |
-| 16 | Version 2 · easy to fool yourself | new |
-| 17 | Version 3 · Jev judges, code decides | new |
-| 18 | What the evals say | new |
-| 19 | Every run should make the next one shorter | unchanged |
-| 20 | Frozen 8B + living knowledge | unchanged |
-| 21 | Once you know how, put it in code | unchanged |
-| 22 | Thank you · NODES 2026 | changed |
-| 23 | Further reading | Jev sources added |
+| 2–10 | The flood → why graphs keep appearing | unchanged |
+| 11 | Overlay the sessions and a path wears in (fork tree) | unchanged |
+| 12 | Watch the agent, then pave the path it wore in | changed: version 1 → version 2 |
+| 13 | Version 2 · run the whole plan, every time | kicker changed |
+| 14 | Version 2 · easy to fool yourself | new |
+| 15 | Version 3 · Jev judges, code decides | new |
+| 16 | What the evals say | new |
+| 17 | Thank you · NODES 2026 | changed |
+| 18 | Further reading | Jev sources added |
+
+Removed from the Devoxx deck: the memory-vs-skills divider, search & prune, the learning loop,
+frozen 8B + living knowledge, and the closing "Once you know how, put it in code" slide.
 
 ---
 
-### 14 · Watch the agent, then pave the path it wore in. *(demo: toggle 1, then 2)*
+### 12 · Watch the agent, then pave the path it wore in. *(demo: toggle 1, then 2)*
 Version 1 is the demo as it started: Claude with the context graph's MCP tools in a loop. It
 picks the next tool every turn. Run it on Tanya Trujillo and watch the tool calls stream.
 
@@ -32,12 +32,12 @@ each. A handful of tools do the work, and the rest sit idle. That's the desire p
 previous slide. So version 2 paves it: code runs the ten retrievals that mattered every time,
 then one Jev Choice reads all of it: yes, no, or needs an LLM.
 
-### 15 · Version 2 · run the whole plan, every time.
+### 13 · Version 2 · run the whole plan, every time.
 Same notes as the Devoxx slide ("Typed steps make the context lookup deterministic"). The
 September numbers are the version 2 numbers: 68 s → 3 s for the verdict, and agreement with
 Claude 20 of 20. Set up the next slide with that 20/20.
 
-### 16 · Version 2 · easy to fool yourself.
+### 14 · Version 2 · easy to fool yourself.
 That 20/20 felt like proof. It wasn't. Most of what we asked Jev was arithmetic and lookups
 that code does better: thresholds, sanctions status, missing fields. Agreement measured the
 easy part.
@@ -57,7 +57,7 @@ model classifies, the code decides.
 
 **Say it right:** the post doesn't use the word "anti-pattern". Quote it, don't paraphrase it.
 
-### 17 · Version 3 · Jev judges. Code decides. *(demo: toggle 3)*
+### 15 · Version 3 · Jev judges. Code decides. *(demo: toggle 3)*
 Break up the monolith. The same ten retrievals feed two things:
 - **Code computes the facts:** score against the minimum, the income cap, the increase cap,
   sanctions, frozen accounts, the approval tier.
@@ -73,7 +73,7 @@ An unanswered question counts as unsure, so the path fails closed.
 until the condition is verified. If that answer is wrong, you can see whether the judgment or
 the rule was wrong.
 
-### 18 · What the evals say.
+### 16 · What the evals say.
 14 planted cases that pass every written rule, so only the narrative text should change the
 answer.
 - Version 1 gets 10 right; it approved both unmet-condition cases, Tanya included, even though it read her decision history.
@@ -89,5 +89,5 @@ the policy down bought the accuracy. Breaking up the monolith bought:
 
 These are synthetic cases with my own labels, so the numbers are directional, not a benchmark.
 
-### 22 · Thank you.
+### 17 · Thank you.
 Thank you, NODES. The demo and every source are on the next slide.
