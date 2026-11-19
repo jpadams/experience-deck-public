@@ -601,3 +601,15 @@ path.pl-loop, .pl-loop path { stroke: var(--coral); stroke-width: 1.8; fill: non
 .tw-x line { stroke: #d01c1c; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; transition: stroke-dashoffset 0.35s ease-out; }
 .tw-lane[data-crossed="true"] .tw-x line { stroke-dashoffset: 0; }
 .tw-lane[data-crossed="true"] .tw-x line:nth-child(2) { transition-delay: 0.3s; }
+
+/* Evals: the "for comparison" column and the honest reading. */
+.v-table th.ref, .v-table td.ref { border-left: 2px dashed var(--fg-border); color: var(--fg-secondary); transition: opacity 0.3s; }
+.v-table th.ref { font-weight: 600; font-style: italic; }
+.v-table .ref-hidden { opacity: 0; }
+.slide .evals-honest { margin-top: 16px; max-width: 1400px; }
+.slide .evals-honest p { font-size: 22px; line-height: 1.35; margin: 0 0 4px; color: var(--fg); }
+.slide .evals-honest ul { gap: 2px; margin: 0; }
+.slide .evals-honest li { font-size: 20px; line-height: 1.35; }
+.v-table.tight td { padding: 10px 14px; }
+.v-table.tight td.l { white-space: nowrap; width: auto; }
+.v-table.tight th.ref { width: 18%; }

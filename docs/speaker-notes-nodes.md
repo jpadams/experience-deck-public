@@ -66,7 +66,7 @@ Break up the monolith. The same ten retrievals feed two things:
   unexplained? Is this precedent comparable? All of them go in one request.
 
 Ordered guards in code decide. Only written rules can reject; a Jev judgment can only escalate.
-An unanswered question counts as unsure, so the path fails closed.
+An unanswered question counts as unsure, so the path fails safe: it escalates, never approves.
 
 `[click]` Tanya: 7 questions in about 90 ms. The guard `g_open_condition` fires on
 `decision_history[0]` at p = 0.95. Claude gets the written policy for that guard and defers
@@ -85,7 +85,7 @@ the policy down bought the accuracy. Breaking up the monolith bought:
 - speed with no LLM on most cases;
 - a trace that names the rule and the item;
 - judgments you can test one at a time (16 of 18 held-out hard items, none confidently wrong);
-- failing closed.
+- fails safe: unsure or no answer → escalate, never approve.
 
 These are synthetic cases with my own labels, so the numbers are directional, not a benchmark.
 

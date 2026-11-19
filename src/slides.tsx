@@ -589,7 +589,7 @@ const V3Slide = () => (
         ))}
         <p className="tiny muted" style={{ margin: "4px 0 0" }}>
           Escalations go to Claude with the bank’s written policy for the guard
-          that fired. A judgment Jev didn’t answer counts as unsure: fail closed.
+          that fired. A judgment Jev didn’t answer counts as unsure: fails safe, so it escalates.
         </p>
       </div>
     </div>
@@ -606,51 +606,65 @@ const V3Slide = () => (
 );
 
 // ── What the evals say ──────────────────────────────────────────────
-const EVAL_ROWS: [string, string, string, string][] = [
-  ["Final answer matches written policy", "10 / 14", "9 / 14", "14 / 14"],
-  ["Decided with no LLM call", "0 / 14", "10 / 14", "8 / 14 · ~0.45 s"],
-  ["Mean seconds per case", "14.5", "15.5", "9.9"],
-  ["Can say why", "a tool transcript", "“yes 85%”", "guard + item + p"],
+const EVAL_ROWS: [string, string, string, string, string][] = [
+  ["Final answer matches written policy", "10 / 14", "9 / 14", "14 / 14", "14 / 14"],
+  ["Decided with no LLM call", "0 / 14", "10 / 14", "8 / 14 · ~0.45 s", "0 / 14"],
+  ["Mean seconds per case", "14.5", "15.5", "9.9", "8.5"],
+  ["Rough LLM cost per case, relative to 3", "~10×", "~1×", "1×", "~3×"],
+  ["Can say why", "a tool transcript", "“yes 85%”", "guard + item + p", "a paragraph"],
 ];
-const EvalsSlide = () => (
-  <Slide kicker="WHAT THE EVALS SAY" className="wide">
-    <h2>Same 14 labeled cases, three versions.</h2>
-    <table className="v-table">
-      <thead>
-        <tr>
-          <th />
-          <th className="v1">1 · Claude + tools</th>
-          <th className="v2">2 · 10 queries + one Jev Choice</th>
-          <th className="v3">3 · Jev judges, code decides</th>
-        </tr>
-      </thead>
-      <tbody>
-        {EVAL_ROWS.map(([label, ...cells]) => (
-          <tr key={label}>
-            <td className="l">{label}</td>
-            {cells.map((c, i) => (
-              <td key={i} className={i === 2 ? "win" : ""}>{c}</td>
-            ))}
+const EvalsSlide = () => {
+  const step = useStep();
+  // The comparison column appears with the honest reading; it is always laid out so the
+  // table never reflows.
+  const ref = (extra = "") => `ref ${extra}`.trim() + (step >= 1 ? "" : " ref-hidden");
+  return (
+    <Slide kicker="WHAT THE EVALS SAY" className="wide">
+      <h2>Same 14 labeled cases, three versions.</h2>
+      <table className="v-table tight">
+        <thead>
+          <tr>
+            <th />
+            <th className="v1">1 · Claude + context-rich tools</th>
+            <th className="v2">2 · 10 queries + one Jev Choice</th>
+            <th className="v3">3 · Jev judges, code decides</th>
+            <th className={ref()}>for comparison · Claude + written policy</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
-    <Frag at={1}>
-      <p className="lead" style={{ fontSize: 25, marginTop: 18, maxWidth: 1400 }}>
-        Honest reading: Claude handed the whole written policy also scored 14/14.
-        <em> Writing the policy down</em> bought the accuracy. Breaking up the
-        monolith bought speed with no LLM on most cases, a trace that names the rule
-        and the item, judgments you can test one at a time (16/18 held-out hard
-        items, none confidently wrong), and failing closed.
+        </thead>
+        <tbody>
+          {EVAL_ROWS.map(([label, ...cells]) => (
+            <tr key={label}>
+              <td className="l">{label}</td>
+              {cells.map((c, i) => (
+                <td key={i} className={i === 2 ? "win" : i === 3 ? ref() : ""}>{c}</td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <Frag at={1}>
+        <div className="evals-honest">
+          <p>
+            <b>Honest reading:</b> Claude given the whole written policy also scored 14/14.{" "}
+            <em>Writing the policy down</em> bought the accuracy.
+          </p>
+          <p>Breaking up the monolith bought:</p>
+          <ul>
+            <li>no LLM call on 8 of 14 cases (~0.45 s each)</li>
+            <li>a trace that names the rule and the item</li>
+            <li>judgments you can test one at a time (16/18 held-out hard items, none confidently wrong)</li>
+            <li>fails safe: unsure or no answer → escalate, never approve</li>
+          </ul>
+        </div>
+      </Frag>
+      <p className="tiny muted" style={{ marginTop: "auto" }}>
+        14 synthetic cases that pass every written rule; labels are ours, so directional, not a
+        benchmark. Claude Sonnet 5.5, jev-1.14.0. Cost = napkin Claude tokens: ~5 turns re-reading
+        the graph dump (1), one call per case (comparison), one call per escalation (2, 3).
       </p>
-    </Frag>
-    <p className="tiny muted" style={{ marginTop: "auto" }}>
-      14 synthetic cases that pass every written rule; only the narrative text should
-      change the answer. Labels are ours: directional, not a benchmark. Claude Sonnet
-      5.5, jev-1.14.0. Escalations in 2 and 3 are answered by Claude.
-    </p>
-  </Slide>
-);
+    </Slide>
+  );
+};
 
 // ── 19. Source-code analogy ──────────────────────────────────────────
 export const AnalogySlide = () => (
