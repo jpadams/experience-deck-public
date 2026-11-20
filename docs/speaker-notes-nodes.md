@@ -69,10 +69,11 @@ Break up the monolith. The same ten retrievals feed two things:
 Ordered guards in code decide. Only written rules can reject; a Jev judgment can only escalate.
 An unanswered question counts as unsure, so the path fails safe: it escalates, never approves.
 
-`[click]` Tanya: 7 questions in about 90 ms. The guard `g_open_condition` fires on
-`decision_history[0]` at p = 0.95. Claude gets the written policy for that guard and defers
-until the condition is verified. If that answer is wrong, you can see whether the judgment or
-the rule was wrong.
+`[click]` Tanya, one actor per line. **Jev:** 7 questions in about 90 ms, and
+`decision_history[0]` comes back "condition unmet" at p = 0.95. **Code:** the guard
+`g_open_condition` fires, and the written policy says DEFER. Code states that outcome before any
+LLM speaks. **Claude:** reviews the escalation and follows policy: hold until the condition is
+verified. If the answer is wrong, you can see whether the judgment or the rule was wrong.
 
 ### 16 · What the evals say.
 14 planted cases that pass every written rule, so only the narrative text should change the

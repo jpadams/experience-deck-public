@@ -578,11 +578,13 @@ const V3_JEV = [
   ["alerts[i]", "risk that was never explained?"],
   ["precedents[i]", "comparable to this request?"],
 ];
-const V3_GUARDS: { cls: string; head: string; items: string }[] = [
-  { cls: "rej", head: "reject · written rules only", items: "sanctions · frozen · fraud case · score · income cap · increase cap" },
-  { cls: "esc", head: "escalate · code facts", items: "evidence incomplete · income unverified · senior review · risk · counterparties" },
-  { cls: "jev", head: "escalate · Jev judgments", items: "unresolved concern · open condition · unexplained alert · unsure · precedents against" },
-  { cls: "ok", head: "otherwise approve", items: "no LLM call" },
+// Every guard is code (green). The outcome word carries the outcome color; the chip says what
+// the guard reads, and only the Jev-judgments chip is amber.
+const V3_GUARDS: { out: "reject" | "escalate" | "approve"; input?: { label: string; jev?: boolean }; head: string; items: string }[] = [
+  { out: "reject", input: { label: "written rules" }, head: "reject", items: "sanctions · frozen · fraud case · score · income cap · increase cap" },
+  { out: "escalate", input: { label: "code facts" }, head: "escalate", items: "evidence incomplete · income unverified · senior review · risk · counterparties" },
+  { out: "escalate", input: { label: "Jev judgments", jev: true }, head: "escalate", items: "unresolved concern · open condition · unexplained alert · unsure · precedents against" },
+  { out: "approve", head: "otherwise approve", items: "no LLM call" },
 ];
 const V3Slide = () => (
   <Slide kicker="VERSION 3 · BREAK UP THE MONOLITH" className="wide">
@@ -608,28 +610,69 @@ const V3Slide = () => (
       <div className="v3-arrow" aria-hidden>→</div>
       <div className="v3-col" style={{ flex: 1.1 }}>
         <div className="v3-src">ordered guards, in code · first one that fires wins</div>
-        {V3_GUARDS.map((g, i) => (
-          <div key={g.head} className={`v3-guard ${g.cls}`}>
+        {V3_GUARDS.slice(0, 2).map((g, i) => (
+          <div key={i} className="v3-guard code">
             <span className="n">{i + 1}</span>
             <div>
-              <div className="v3-gh">{g.head}</div>
+              <div className="v3-gh">
+                <span className={`v3-out ${g.out}`}>{g.head}</span>
+                {g.input ? (
+                  <span className={`v3-in${g.input.jev ? " jev" : ""}`}>reads {g.input.label}</span>
+                ) : null}
+              </div>
               <div className="v3-gi">{g.items}</div>
             </div>
           </div>
         ))}
-        <p className="tiny muted" style={{ margin: "4px 0 0" }}>
-          Escalations go to Claude with the bank’s written policy for the guard
-          that fired. A judgment Jev didn’t answer counts as unsure: fails safe, so it escalates.
-        </p>
+        {/* Guard 3 escalates to Claude: a dashed bracket runs from it, past guard 4, into the box. */}
+        <div className="v3-esc-wrap">
+          <span className="v3-esc-line" aria-hidden />
+          <span className="v3-esc-label">if escalated</span>
+          {V3_GUARDS.slice(2).map((g, j) => {
+            const i = j + 2;
+            return (
+          <div key={i} className="v3-guard code">
+              <span className="n">{i + 1}</span>
+              <div>
+                <div className="v3-gh">
+                  <span className={`v3-out ${g.out}`}>{g.head}</span>
+                  {g.input ? (
+                    <span className={`v3-in${g.input.jev ? " jev" : ""}`}>reads {g.input.label}</span>
+                  ) : null}
+                </div>
+                <div className="v3-gi">{g.items}</div>
+              </div>
+            </div>
+            );
+          })}
+          <div className="v3-claude">
+            Escalations go to <b>Claude</b> with the bank’s written policy for the guard that
+            fired. A judgment Jev didn’t answer counts as unsure: fails safe, so it escalates.
+          </div>
+        </div>
       </div>
     </div>
     <Frag at={1}>
       <div className="v3-trace">
-        <b>Tanya Trujillo · $4,000</b> · 7 Jev questions, 90 ms →{" "}
-        <span className="v3-tag">escalate · g_open_condition</span>{" "}
-        <code>decision_history[0]</code> p = 0.95: “approved conditionally, subject to … a
-        positive balance within 30 days” → Claude, given the policy (“approve only
-        if a record shows the condition was met”), defers.
+        <div className="v3-tr-who"><b>Tanya Trujillo · $4,000</b></div>
+        <div className="v3-tr-row">
+          <span className="v3-role jev">Jev</span>
+          <span>
+            7 questions, 90 ms → <code>decision_history[0]</code> “approved conditionally …
+            positive balance within 30 days”: condition unmet, <b>p = 0.95</b>
+          </span>
+        </div>
+        <div className="v3-tr-row">
+          <span className="v3-role code">Code</span>
+          <span>
+            guard <code>g_open_condition</code> fires → policy outcome <b>DEFER</b> (“approve
+            only if a record shows the condition was met”)
+          </span>
+        </div>
+        <div className="v3-tr-row">
+          <span className="v3-role llm">Claude</span>
+          <span>reviews the escalation, follows policy: hold until the condition is verified</span>
+        </div>
       </div>
     </Frag>
   </Slide>
