@@ -42,13 +42,14 @@ That 20/20 felt like proof. It wasn't. Most of what we asked Jev was arithmetic 
 that code does better: thresholds, sanctions status, missing fields. Agreement measured the
 easy part.
 
-`[click]` Then I wrote cases that only reading can catch. Tanya passes every written rule. Her
-last increase was approved on condition she cured an overdraft in 30 days, and nothing shows
-she did. Version 2 says yes, around 0.75 to 0.85, and the confidence gives no hint.
+`[click]` **2.** Then I wrote cases that only reading can catch. Tanya passes every written rule.
+The box shows the one sentence that should stop her: her last increase was approved on condition
+she got back to a positive balance within 30 days, and nothing shows she did. Version 2 says yes,
+about 0.8, and the confidence gives no hint. It should escalate.
 
-`[click]` I could fix it by naming the edge cases in the Choice's criteria, and that got 14/14.
-But I had tuned it on the very cases I scored it on. "Yes 85%" also can't tell you which
-evidence or which rule it rests on.
+`[click]` **3.** I could patch it by naming these edge cases in the Choice's criteria. That sent all
+14 cases the right way, approve or escalate, but I tuned it on the very cases I scored it on. And "yes 85%" still can't say
+which item or which rule it rests on.
 
 TypeSafe's own post calls this putting "intelligence at the wrong layer of abstraction." The
 endless criteria tuning is what they call "prompt gymnastics." Their line is the one on the

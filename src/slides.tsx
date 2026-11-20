@@ -478,37 +478,55 @@ const DeterministicSlide = () => {
 
 // ── Version 2, honestly: easy to fool yourself ─────────────────────
 const TS_BLOG = "Allie Laabs, TypeSafe, “Don’t Call It a Decision Model,” Nov 2026";
-const V2CritiqueSlide = () => (
+// The prose patch, as caveats hung off the Choice's options (fair_mono experiment).
+const V2_PATCH = [
+  { opt: "yes", cls: "yes", offset: 0, caveats: ["not if a ticket’s text still disputes", "not if a prior condition wasn’t met", "not if an alert closed unexplained"] },
+  { opt: "no", cls: "no", offset: 0, caveats: [] as string[] },
+  { opt: "escalate", cls: "esc", offset: 0.6, caveats: ["also if text contradicts status", "also if a condition isn’t shown met", "also if an alert closed unexplained"] },
+];
+const V2CritiqueSlide = () => {
+  const step = useStep();
+  return (
   <Slide kicker="VERSION 2 · EASY TO FOOL YOURSELF" className="wide">
     <h2>One big Choice over everything looked great.</h2>
     <div className="row" style={{ gap: 40, alignItems: "flex-start" }}>
-      <div className="col" style={{ flex: 1.25, gap: 16 }}>
+      <div className="col" style={{ flex: 1.25, gap: 10 }}>
         <div className="card compact v2-card">
-          <h3>It agreed with Claude 20 of 20.</h3>
+          <h3><span className="v2-n">1</span>It matched Claude’s answer on 20 of 20 requests.</h3>
           <p>
-            Because most of what we asked was arithmetic and lookups code can
-            do: thresholds, sanctions status, missing fields. Agreement measured
-            the easy part.
+            But most of each question was thresholds, sanctions and missing
+            fields. Agreement measured the easy part.
           </p>
+          <p className="v2-fix"><b>→ Version 3:</b> code computes those facts exactly.</p>
         </div>
         <Frag at={1}>
           <div className="card compact v2-card">
-            <h3>It missed what needed reading.</h3>
-            <p>
-              Tanya Trujillo passes every written rule. Her last increase was
-              approved <em>on condition</em> she cured an overdraft within 30
-              days, and nothing shows she did. One Choice: <b>yes, p ≈ 0.75–0.85</b>.
-              The confidence gives no hint.
+            <h3><span className="v2-n">2</span>It missed the one sentence that mattered.</h3>
+            <p>Tanya Trujillo passes every written rule. Buried in her history:</p>
+            <div className="v2-ev">
+              <code>decision_history[0]</code> “approved conditionally … positive balance
+              within 30 days” <span className="muted">· no record it was met</span>
+            </div>
+            <div className="v2-verdicts">
+              <span>One <strong className="v2-choice">Choice</strong>: <b className="v2-bad">yes · p ≈ 0.8</b></span>
+              <span>Should have been: <b className="v2-good">escalate</b></span>
+            </div>
+            <p className="v2-fix">
+              <b>→ Version 3:</b> one Noul per item, so this sentence gets its own question
+              (p = 0.95), and a code guard escalates.
             </p>
           </div>
         </Frag>
         <Frag at={2}>
           <div className="card compact v2-card">
-            <h3>The fix was more prose, and no “why”.</h3>
+            <h3><span className="v2-n">3</span>Patching the prompt hid the problem.</h3>
             <p>
-              Naming the edge cases in the Choice’s criteria got it to 14/14,
-              tuned on the very cases it was scored on. And “yes 85%” can’t say
-              which evidence or which rule it rests on.
+              Naming the edge cases in the criteria sent all 14 the right way (approve
+              vs. escalate), but it was tuned on those same 14. And “yes 85%” can’t say why.
+            </p>
+            <p className="v2-fix">
+              <b>→ Version 3:</b> a new edge case is a new question plus a guard, and every
+              answer names the guard, the item and p.
             </p>
           </div>
         </Frag>
@@ -518,20 +536,32 @@ const V2CritiqueSlide = () => (
           “Jev makes judgments, code makes decisions.”
           <cite>{TS_BLOG}</cite>
         </blockquote>
-        <blockquote className="v2-q">
+        <blockquote className={`v2-q${step >= 3 ? " v2-hl" : ""}`}>
           One big Choice with the rules in its criteria is “trying to put
           intelligence at the wrong layer of abstraction”, and every new edge
           case becomes “prompt gymnastics.”
           <cite>same post</cite>
         </blockquote>
-        <blockquote className="v2-q">
-          “The model classifies, the code decides.”
-          <cite>Strands Decider (AWS Strands Labs), tool-call intervention example</cite>
-        </blockquote>
+        <div className={`v2-patch${step >= 3 ? " on" : ""}`} aria-label="One Choice with caveats hung off its options">
+          <div className="v2-patch-h">One Choice, patched in prose</div>
+          <div className="v2-patch-opts">
+            {V2_PATCH.map((o) => (
+              <div key={o.opt} className="v2-patch-col">
+                <span className={`v2-opt ${o.cls}`}>{o.opt}</span>
+                {o.caveats.map((c, i) => (
+                  <span key={c} className="v2-caveat" style={{ transitionDelay: `${1.05 + i * 1.35 + o.offset}s` }}>
+                    + {c}
+                  </span>
+                ))}
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
     </div>
   </Slide>
-);
+  );
+};
 
 // ── Version 3: break up the monolith ────────────────────────────────
 const V3_FACTS = [
@@ -825,7 +855,7 @@ export const slides: SlideDef[] = [
   { steps: 1, render: () => <ForkTreeSlide /> },
   { render: () => <LoopVsPlanSlide /> },
   { steps: 2, render: () => <DeterministicSlide /> },
-  { steps: 2, render: () => <V2CritiqueSlide /> },
+  { steps: 3, render: () => <V2CritiqueSlide /> },
   { steps: 1, render: () => <V3Slide /> },
   { steps: 1, render: () => <EvalsSlide /> },
   // Close
