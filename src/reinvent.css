@@ -1,0 +1,202 @@
+/* ──────────────────────────────────────────────────────────────────────
+   re:Invent 2026 deck: "Build an Expert Agent with AWS Strands Agents and
+   Neo4j Relate". A dark look that matches the booth demo
+   (~/src/reinvent-agent/web/index.html) rather than the Neo4j template.
+   Everything is scoped under .rv so the template decks are untouched.
+   Accents come from the Relate mascot: cyan + green for Relate, amber for
+   the Strands agent, indigo for a server graph DBMS.
+   ────────────────────────────────────────────────────────────────────── */
+.slide.rv {
+  --rv-bg: #0c1322;
+  --rv-panel: #131c2f;
+  --rv-panel-2: #18233a;
+  --rv-line: #2a3752;
+  --rv-text: #eef2f8;
+  --rv-muted: #9aa6bb;
+  --rv-dim: #67748c;
+  --rv-relate: #8fe3e8;
+  --rv-relate-2: #8fcb62;
+  --rv-relate-deep: #0a6190;
+  --rv-agent: #f7b955;
+  --rv-dbms: #a5b4fc;
+
+  background:
+    radial-gradient(1200px 700px at 85% -10%, rgba(10, 97, 144, 0.28), transparent 60%),
+    radial-gradient(900px 600px at -10% 110%, rgba(143, 203, 98, 0.10), transparent 60%),
+    var(--rv-bg);
+  color: var(--rv-text);
+  padding: 52px 72px 84px;
+}
+.slide.rv p, .slide.rv li { color: var(--rv-muted); }
+.slide.rv strong, .slide.rv h1, .slide.rv h2, .slide.rv h3 { color: var(--rv-text); }
+.slide.rv em { color: var(--rv-relate); }
+.slide.rv h2 { font-family: var(--font-display); font-weight: 700; font-size: 54px; letter-spacing: -0.02em; }
+.slide.rv .kicker { color: var(--rv-relate); }
+.slide.rv code:not(pre code) { background: rgba(143, 227, 232, 0.10); border-color: rgba(143, 227, 232, 0.25); color: var(--rv-relate); }
+.slide.rv .slide-body { gap: 26px; }
+
+.rv .footer { color: var(--rv-dim); }
+.rv .footer-brand { color: #fff; opacity: 0.85; }
+
+/* ── Title ────────────────────────────────────────────────────────── */
+.rv.rv-title { padding: 0; }
+.rv-title .rv-glow {
+  position: absolute; left: 50%; top: 40%; width: 1300px; height: 760px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, rgba(143, 227, 232, 0.16), rgba(10, 97, 144, 0.10) 55%, transparent);
+  pointer-events: none;
+}
+.rv-title .rv-event {
+  position: absolute; top: 48px; left: 72px; right: 72px;
+  display: flex; justify-content: space-between;
+  font-size: 18px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--rv-muted);
+}
+.rv-title .rv-event b { color: var(--rv-relate); font-weight: 600; }
+.rv-title .rv-hero {
+  position: absolute; left: 0; right: 0; top: 150px;
+  display: flex; align-items: center; justify-content: center; gap: 64px;
+}
+.rv-title .rv-hero .strands { width: 640px; height: auto; display: block; }
+.rv-title .rv-hero .plus { font-family: var(--font-sans); font-weight: 200; font-size: 120px; line-height: 1; color: var(--rv-dim); margin-top: -12px; }
+.rv-title .rv-hero .mascot { height: 330px; width: auto; display: block; filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.45)); }
+.rv-title h1 {
+  position: absolute; left: 0; right: 0; top: 560px;
+  text-align: center; font-size: 56px; line-height: 1.12; letter-spacing: -0.02em;
+  color: var(--rv-text);
+}
+.rv-title h1 .amp { color: var(--rv-dim); font-weight: 700; }
+.rv-title .rv-bar {
+  position: absolute; left: 72px; right: 72px; bottom: 52px;
+  display: flex; align-items: flex-end; justify-content: space-between;
+  border-top: 1px solid var(--rv-line); padding-top: 26px;
+}
+.rv-title .rv-bar .who { font-size: 38px; font-weight: 600; color: var(--rv-text); line-height: 1.1; }
+.rv-title .rv-bar .where { font-size: 22px; color: var(--rv-muted); margin-top: 6px; }
+.rv-title .rv-bar .logo { color: #fff; opacity: 0.9; margin-bottom: 4px; }
+
+/* ── Panels ───────────────────────────────────────────────────────── */
+.rv-panel {
+  background: linear-gradient(180deg, var(--rv-panel-2), var(--rv-panel));
+  border: 1px solid var(--rv-line);
+  border-radius: 20px;
+  padding: 26px 30px 24px;
+  display: flex; flex-direction: column; gap: 16px;
+  min-height: 0;
+}
+.rv-panel.relate { border-color: rgba(143, 227, 232, 0.45); box-shadow: 0 0 0 1px rgba(143, 227, 232, 0.10) inset; }
+.rv-panel.dbms { border-color: rgba(165, 180, 252, 0.40); }
+.rv-panel .ph { display: flex; align-items: baseline; gap: 14px; }
+.rv-panel .ph h3 { font-size: 34px; font-family: var(--font-display); font-weight: 700; letter-spacing: -0.01em; }
+.rv-panel.relate .ph h3 { color: var(--rv-relate); }
+.rv-panel.dbms .ph h3 { color: var(--rv-dbms); }
+.rv-panel .ph span { font-size: 21px; color: var(--rv-muted); }
+.rv-panel svg { display: block; width: 100%; height: auto; }
+.rv-panel ul { gap: 8px; }
+.rv-panel li { font-size: 23px; line-height: 1.35; }
+.rv-panel.relate li::marker { color: var(--rv-relate); }
+.rv-panel.dbms li::marker { color: var(--rv-dbms); }
+
+.rv-bridge {
+  display: flex; align-items: center; gap: 22px;
+  border: 1px dashed rgba(143, 203, 98, 0.55);
+  background: rgba(143, 203, 98, 0.07);
+  border-radius: 16px; padding: 16px 26px;
+}
+.rv-bridge .tag { font-size: 15px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rv-relate-2); white-space: nowrap; }
+.slide.rv .rv-bridge p { font-size: 22px; color: var(--rv-text); }
+.slide.rv .rv-bridge code:not(pre code) { color: var(--rv-relate-2); background: rgba(143, 203, 98, 0.12); border-color: rgba(143, 203, 98, 0.3); }
+
+/* ── Diagram text (SVG) ───────────────────────────────────────────── */
+.rv svg text { font-family: var(--font-sans); fill: var(--rv-text); }
+.rv svg .t-title { font-size: 22px; font-weight: 600; }
+.rv svg .t-sub { font-size: 16px; fill: var(--rv-muted); }
+.rv svg .t-label { font-size: 15px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+.rv svg .t-edge { font-size: 14px; font-family: var(--font-mono); fill: var(--rv-muted); }
+.rv svg .t-mono { font-family: var(--font-mono); }
+.rv svg .relate { fill: var(--rv-relate); }
+.rv svg .relate2 { fill: var(--rv-relate-2); }
+.rv svg .agent { fill: var(--rv-agent); }
+.rv svg .dbms { fill: var(--rv-dbms); }
+.rv svg .muted { fill: var(--rv-muted); }
+.rv svg .dim { fill: var(--rv-dim); }
+.rv svg .frag-g { transition: opacity 340ms ease; }
+.rv svg .frag-g[data-hidden="true"] { opacity: 0; }
+
+.rv-caption { font-size: 24px; text-align: center; }
+.slide.rv .rv-caption strong { color: var(--rv-relate); }
+
+/* ── Stats ────────────────────────────────────────────────────────── */
+.rv-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.rv-stat { background: var(--rv-panel); border: 1px solid var(--rv-line); border-radius: 14px; padding: 14px 18px; }
+.rv-stat .n { font-family: var(--font-display); font-size: 36px; font-weight: 700; color: var(--rv-relate); line-height: 1.05; }
+.rv-stat .l { font-size: 17px; color: var(--rv-muted); margin-top: 4px; }
+
+/* ── Code on dark ─────────────────────────────────────────────────── */
+.rv .code-wrap { min-height: 0; }
+.rv .code-title { color: var(--rv-dim); font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 600; margin-bottom: 8px; }
+.rv .code {
+  background: #0a101d; border: 1px solid var(--rv-line); color: #d7deea;
+  font-size: 17.5px; line-height: 1.6; padding: 20px 24px; overflow: hidden;
+}
+.rv .code .tk-kw { color: #c99cff; }
+.rv .code .tk-str { color: var(--rv-relate-2); }
+.rv .code .tk-cm { color: var(--rv-dim); }
+.rv .code .tk-fn { color: var(--rv-relate); }
+.rv .code .tk-num { color: var(--rv-agent); }
+.rv .code .tk-ty { color: var(--rv-agent); }
+.rv .code .hl { background: rgba(143, 227, 232, 0.08); display: inline-block; width: 100%; margin: 0 -26px; padding: 0 26px; }
+
+/* ── Demo ─────────────────────────────────────────────────────────── */
+.rv-steps { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 22px; }
+.rv-steps li { display: grid; grid-template-columns: 56px 1fr; gap: 16px; align-items: start; }
+.rv-steps .n {
+  width: 48px; height: 48px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(143, 227, 232, 0.14); border: 1px solid rgba(143, 227, 232, 0.5);
+  color: var(--rv-relate); font-weight: 700; font-size: 22px;
+}
+.rv-steps .what { font-size: 28px; font-weight: 600; color: var(--rv-text); line-height: 1.25; }
+.slide.rv .rv-steps .how { font-size: 21px; color: var(--rv-muted); margin-top: 4px; line-height: 1.4; }
+.rv-shot {
+  width: 100%; height: auto; display: block; border-radius: 14px;
+  border: 1px solid var(--rv-line);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(143, 227, 232, 0.08);
+}
+.rv-links { display: flex; gap: 36px; align-items: center; }
+.rv-links span { font-family: var(--font-mono); font-size: 24px; color: var(--rv-relate); }
+.rv-links span.agent { color: var(--rv-agent); }
+
+/* ── Try Relate (CTA) ─────────────────────────────────────────────── */
+.rv-try-head { display: flex; align-items: center; justify-content: space-between; margin-top: -8px; }
+.rv-try-head .mascot { height: 96px; width: auto; margin-right: 8px; }
+.rv-try { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; flex: 1; min-height: 0; }
+.rv-card {
+  position: relative;
+  background: linear-gradient(180deg, var(--rv-panel-2), var(--rv-panel));
+  border: 1px solid var(--rv-line); border-radius: 20px;
+  padding: 28px 30px 26px;
+  display: flex; flex-direction: column; gap: 12px; min-height: 0;
+}
+.rv-card .n {
+  width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(143, 227, 232, 0.14); border: 1px solid rgba(143, 227, 232, 0.5);
+  color: var(--rv-relate); font-weight: 700; font-size: 21px;
+}
+.rv-card h3 { font-family: var(--font-display); font-size: 30px; line-height: 1.12; letter-spacing: -0.01em; margin-top: 4px; }
+.slide.rv .rv-card p { font-size: 21px; line-height: 1.4; }
+.rv-card .url { font-family: var(--font-mono); font-size: 19px; color: var(--rv-relate); margin-top: auto; }
+.rv-card .url.agent { color: var(--rv-agent); font-size: 17px; }
+.rv-card .qrs { display: flex; gap: 18px; }
+.rv-qr { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rv-qr img { width: 160px; height: 160px; display: block; border-radius: 10px; }
+.rv-card .qrs.spread { justify-content: space-between; }
+.rv-qr.right, .rv-qr.left { flex-direction: row; align-items: flex-end; gap: 6px; }
+.rv-qr.left { flex-direction: row-reverse; }
+.rv-qr.right figcaption, .rv-qr.left figcaption { letter-spacing: 0.06em; margin-bottom: 2px; }
+.rv-qr figcaption { font-size: 16px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rv-muted); }
+.rv-cmd {
+  margin: 4px 0 0; padding: 12px 16px; border-radius: 10px;
+  background: #0a101d; border: 1px solid var(--rv-line);
+  font-family: var(--font-mono); font-size: 16px; line-height: 1.6; color: #d7deea; white-space: pre;
+}
