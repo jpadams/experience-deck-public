@@ -503,9 +503,11 @@ const DemoSlide = () => (
 // ═══════════════════════════════════════════════════════════════════
 // 6. Call to action: try Relate
 // ═══════════════════════════════════════════════════════════════════
-const Qr = ({ src, label, side }: { src: string; label?: string; side?: "left" | "right" }) => (
+const Qr = ({ src, href, label, side }: { src: string; href: string; label?: string; side?: "left" | "right" }) => (
   <figure className={`rv-qr ${side ?? ""}`}>
-    <img src={src} alt={label ? `QR code: ${label}` : "QR code"} />
+    <a href={href} target="_blank" rel="noopener noreferrer" title={href}>
+      <img src={src} alt={`QR code: ${href}`} />
+    </a>
     {label ? <figcaption>{label}</figcaption> : null}
   </figure>
 );
@@ -522,7 +524,7 @@ const TrySlide = () => (
         <h3>Query it in your browser</h3>
         <p>The engine runs right in the page. Pick a dataset and write Cypher, with nothing to install.</p>
         <div className="url">relatedb.ai</div>
-        <div className="qrs"><Qr src={qrRelate} /></div>
+        <div className="qrs"><Qr src={qrRelate} href="https://relatedb.ai" /></div>
       </div>
       <div className="rv-card">
         <span className="n">2</span>
@@ -533,8 +535,8 @@ const TrySlide = () => (
         </p>
         <div className="url">graphacademy.neo4j.com</div>
         <div className="qrs spread">
-          <Qr src={qrGa} label="CLI" side="right" />
-          <Qr src={qrGaPy} label="PY" side="left" />
+          <Qr src={qrGa} href="https://graphacademy.neo4j.com/courses/relate-get-started" label="CLI" side="right" />
+          <Qr src={qrGaPy} href="https://graphacademy.neo4j.com/courses/relate-get-started-python" label="PY" side="left" />
         </div>
       </div>
       <div className="rv-card">
@@ -544,7 +546,7 @@ const TrySlide = () => (
         <pre className="rv-cmd">{`export OPENAI_API_KEY=sk-...
 uv run planner.py`}</pre>
         <div className="url agent">github.com/jpadams/reinvent-agent</div>
-        <div className="qrs"><Qr src={qrDemo} /></div>
+        <div className="qrs"><Qr src={qrDemo} href="https://github.com/jpadams/reinvent-agent" /></div>
       </div>
     </div>
   </RvSlide>

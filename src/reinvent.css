@@ -189,6 +189,8 @@
 .rv-card .url.agent { color: var(--rv-agent); font-size: 17px; }
 .rv-card .qrs { display: flex; gap: 18px; }
 .rv-qr { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rv-qr a { display: block; border-radius: 10px; transition: transform 160ms ease, box-shadow 160ms ease; }
+.rv-qr a:hover { transform: scale(1.03); box-shadow: 0 0 0 3px var(--rv-relate); }
 .rv-qr img { width: 160px; height: 160px; display: block; border-radius: 10px; }
 .rv-card .qrs.spread { justify-content: space-between; }
 .rv-qr.right, .rv-qr.left { flex-direction: row; align-items: flex-end; gap: 6px; }
