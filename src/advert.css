@@ -39,7 +39,7 @@
 .rv-ad .ad-hero .plus { font-weight: 200; font-size: 90px; line-height: 1; color: var(--rv-dim); margin-top: -10px; }
 .rv-ad .ad-hero .mascot { height: 230px; width: auto; display: block; filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.45)); }
 
-.rv-ad .ad-times { display: flex; justify-content: center; gap: 32px; margin: 6px 0 34px; }
+.rv-ad .ad-times { display: flex; justify-content: center; gap: 32px; margin: 18px 0 34px; }
 .rv-ad .ad-time {
   min-width: 420px; padding: 18px 34px 20px;
   border-radius: 20px;
@@ -56,3 +56,21 @@
 .rv-ad .ad-bar .where { font-size: 28px; color: var(--rv-muted); }
 .rv-ad .ad-bar .where b { color: var(--rv-text); font-weight: 600; }
 .rv-ad .ad-bar .logo { color: #fff; opacity: 0.9; }
+
+/* Next talk / on now (from the clock) */
+.rv-ad .ad-time { position: relative; }
+.rv-ad .ad-time.next {
+  border-color: var(--acc); border-width: 2.5px; padding-top: 28px;
+  background: color-mix(in srgb, var(--acc) 18%, var(--rv-panel));
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--acc) 14%, transparent), 0 18px 50px color-mix(in srgb, var(--acc) 22%, transparent);
+}
+.rv-ad .ad-flag {
+  position: absolute; left: 50%; top: 0; transform: translate(-50%, -62%);
+  display: inline-flex; align-items: center; gap: 10px; white-space: nowrap;
+  padding: 7px 18px 7px 14px; border-radius: 999px;
+  background: var(--acc); color: #0c1322;
+  font-size: 17px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+}
+.rv-ad .ad-flag .soon { font-weight: 600; letter-spacing: 0.06em; text-transform: none; font-size: 18px; }
+.rv-ad .ad-flag .dot { width: 10px; height: 10px; border-radius: 50%; background: #0c1322; animation: ad-pulse 1.6s ease-in-out infinite; }
+@keyframes ad-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }

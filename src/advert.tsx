@@ -3,7 +3,7 @@
  * (booth 732, Venetian Expo Hall B), in the style of the re:Invent title
  * slide (src/reinvent.tsx). Times come from the booth schedule, 1–3 Dec 2026.
  */
-import type { CSSProperties, ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import type { SlideDef } from "./deck";
 import { Logo } from "./brand/Blobs";
 import strandsUrl from "./assets/strands-wordmark.svg";
@@ -11,12 +11,30 @@ import relateUrl from "./assets/relate-mascot.svg";
 import "./reinvent.css";
 import "./advert.css";
 
-type Run = { day: string; date: string; time: string };
+/** One run of a talk. `iso` + 24h `start`/`end` are Las Vegas local time. */
+type Run = { day: string; date: string; iso: string; start: string; end: string; time: string };
 type Talk = { speaker: string; title: ReactNode; runs: Run[]; accent: string; hero?: ReactNode };
 
-const TUE = { day: "Tuesday", date: "Dec 1" };
-const WED = { day: "Wednesday", date: "Dec 2" };
-const THU = { day: "Thursday", date: "Dec 3" };
+const TUE = { day: "Tuesday", date: "Dec 1", iso: "2026-12-01" };
+const WED = { day: "Wednesday", date: "Dec 2", iso: "2026-12-02" };
+const THU = { day: "Thursday", date: "Dec 3", iso: "2026-12-03" };
+
+/** "1:30 – 2:00 PM" from 24h times. */
+const label = (start: string, end: string) => {
+  const f = (t: string) => {
+    const [h, m] = t.split(":").map(Number);
+    return { s: `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")}`, pm: h >= 12 };
+  };
+  const a = f(start), b = f(end);
+  return a.pm === b.pm ? `${a.s} – ${b.s} ${b.pm ? "PM" : "AM"}` : `${a.s} ${a.pm ? "PM" : "AM"} – ${b.s} ${b.pm ? "PM" : "AM"}`;
+};
+const run = (d: { day: string; date: string; iso: string }, start: string, end: string): Run => ({
+  ...d, start, end, time: label(start, end),
+});
+
+// Las Vegas is on PST (UTC−8) for the whole conference.
+const VEGAS = "-08:00";
+const at = (iso: string, hm: string) => new Date(`${iso}T${hm}:00${VEGAS}`).getTime();
 
 const StrandsRelate = () => (
   <div className="ad-hero">
@@ -31,25 +49,25 @@ const TALKS: Talk[] = [
   {
     speaker: "Kate Smith",
     title: "Building a Knowledge Layer for AI with Neo4j",
-    runs: [{ ...TUE, time: "1:30 – 2:00 PM" }, { ...THU, time: "1:30 – 2:00 PM" }],
+    runs: [run(TUE, "13:30", "14:00"), run(THU, "13:30", "14:00")],
     accent: "#8fe3e8",
   },
   {
     speaker: "Jacob Dasuqi",
     title: "Financial crime hides between your systems",
-    runs: [{ ...TUE, time: "2:30 – 3:00 PM" }, { ...WED, time: "2:30 – 3:00 PM" }],
+    runs: [run(TUE, "14:30", "15:00"), run(WED, "14:30", "15:00")],
     accent: "#ff8a6b",
   },
   {
     speaker: "Zach Blumenfeld",
     title: "Make Your AI Agents Predictable With Graph Engineering",
-    runs: [{ ...TUE, time: "3:30 – 4:00 PM" }, { ...WED, time: "4:30 – 5:00 PM" }],
+    runs: [run(TUE, "15:30", "16:00"), run(WED, "16:30", "17:00")],
     accent: "#a5b4fc",
   },
   {
     speaker: "Ryan Knight",
     title: "Query Iceberg Data With Neo4j Virtual Graph",
-    runs: [{ ...TUE, time: "4:30 – 5:00 PM" }, { ...WED, time: "10:30 – 11:00 AM" }],
+    runs: [run(TUE, "16:30", "17:00"), run(WED, "10:30", "11:00")],
     accent: "#7cc4ff",
   },
   {
@@ -61,19 +79,72 @@ const TALKS: Talk[] = [
         AWS Strands Agents <span className="amp">&amp;</span> Neo4j Relate
       </>
     ),
-    runs: [{ ...TUE, time: "5:30 – 6:00 PM" }, { ...WED, time: "5:30 – 6:00 PM" }],
+    runs: [run(TUE, "17:30", "18:00"), run(WED, "17:30", "18:00")],
     accent: "#8fcb62",
     hero: <StrandsRelate />,
   },
   {
     speaker: "Ben Squire",
     title: "Run More Graph Workloads Without Adding More Operational Complexity",
-    runs: [{ ...WED, time: "1:30 – 2:00 PM" }, { ...THU, time: "10:30 – 11:00 AM" }],
+    runs: [run(WED, "13:30", "14:00"), run(THU, "10:30", "11:00")],
     accent: "#f7b955",
   },
 ];
 
-const TalkSlide = ({ talk }: { talk: Talk }) => (
+// ── Next talk, from the clock ───────────────────────────────────────
+/**
+ * The current time, refreshed every 15 s. `?now=2026-12-01T15:10` pins it
+ * (read as Las Vegas time unless it carries its own offset) for checking.
+ */
+const NOW_PARAM = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("now");
+const pinned = NOW_PARAM ? new Date(/[zZ]|[+-]\d\d:\d\d$/.test(NOW_PARAM) ? NOW_PARAM : `${NOW_PARAM}${NOW_PARAM.length <= 16 ? ":00" : ""}${VEGAS}`).getTime() : NaN;
+const useNow = () => {
+  const [now, setNow] = useState(() => (Number.isNaN(pinned) ? Date.now() : pinned));
+  useEffect(() => {
+    if (!Number.isNaN(pinned)) return;
+    const id = setInterval(() => setNow(Date.now()), 15_000);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+};
+
+/** The run on now, or else the next to start; null once the last talk ends. */
+const nextRun = (now: number): Run | null => {
+  let best: Run | null = null;
+  for (const t of TALKS)
+    for (const r of t.runs)
+      if (at(r.iso, r.end) > now && (!best || at(r.iso, r.start) < at(best.iso, best.start))) best = r;
+  return best;
+};
+
+const until = (ms: number) => {
+  const m = Math.ceil(ms / 60_000);
+  if (m >= 120) return "";
+  return m < 60 ? `in ${m} min` : `in ${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ""}`.trim();
+};
+
+const TimeCard = ({ r, next, now }: { r: Run; next: boolean; now: number }) => {
+  const live = next && at(r.iso, r.start) <= now;
+  const soon = next && !live ? until(at(r.iso, r.start) - now) : "";
+  return (
+    <div className={`ad-time ${next ? "next" : ""}`}>
+      {next ? (
+        <div className="ad-flag">
+          <span className="dot" />
+          {live ? "On now" : "Next talk"}
+          {soon ? <span className="soon"> · {soon}</span> : null}
+        </div>
+      ) : null}
+      <div className="d">{r.day} · {r.date}</div>
+      <div className="t">{r.time}</div>
+    </div>
+  );
+};
+
+const TalkSlide = ({ talk }: { talk: Talk }) => {
+  const now = useNow();
+  const next = nextRun(now);
+  return (
   <section
     className={`slide rv rv-ad on-dark ${talk.hero ? "has-hero" : ""}`}
     style={{ "--acc": talk.accent } as CSSProperties}
@@ -90,10 +161,7 @@ const TalkSlide = ({ talk }: { talk: Talk }) => (
     </div>
     <div className="ad-times">
       {talk.runs.map((r) => (
-        <div className="ad-time" key={r.day}>
-          <div className="d">{r.day} · {r.date}</div>
-          <div className="t">{r.time}</div>
-        </div>
+        <TimeCard key={r.iso} r={r} next={r === next} now={now} />
       ))}
     </div>
     <div className="ad-bar">
@@ -103,6 +171,7 @@ const TalkSlide = ({ talk }: { talk: Talk }) => (
       <Logo height={34} />
     </div>
   </section>
-);
+  );
+};
 
 export const slides: SlideDef[] = TALKS.map((talk) => ({ render: () => <TalkSlide talk={talk} /> }));
