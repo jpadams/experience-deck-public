@@ -1,0 +1,58 @@
+/* Booth talk ads (src/advert.tsx): the re:Invent title-slide look, with a
+   per-talk accent in --acc. Builds on the .rv tokens in reinvent.css. */
+.slide.rv.rv-ad {
+  --acc: var(--rv-relate);
+  padding: 48px 72px 52px;
+  gap: 0;
+  text-align: center;
+}
+.rv-ad > * { position: relative; z-index: 1; }
+.rv-ad .ad-glow {
+  position: absolute; z-index: 0; left: 50%; top: 42%; width: 1400px; height: 820px;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--acc) 18%, transparent), color-mix(in srgb, var(--acc) 6%, transparent) 60%, transparent);
+  pointer-events: none;
+}
+.rv-ad .ad-event {
+  display: flex; justify-content: space-between;
+  font-size: 18px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--rv-muted); text-align: left;
+}
+.rv-ad .ad-event b { color: var(--acc); font-weight: 600; }
+
+.rv-ad .ad-main {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px;
+}
+.rv-ad h1 {
+  font-size: 76px; line-height: 1.08; letter-spacing: -0.02em; max-width: 1380px;
+  color: var(--rv-text); text-wrap: balance;
+}
+.rv-ad h1 .amp { color: var(--rv-dim); }
+.rv-ad .ad-speaker { font-size: 38px; font-weight: 600; color: var(--acc); }
+
+.rv-ad.has-hero .ad-main { gap: 18px; }
+.rv-ad.has-hero h1 { font-size: 52px; line-height: 1.12; }
+.rv-ad.has-hero .ad-speaker { font-size: 34px; }
+.rv-ad .ad-hero { display: flex; align-items: center; justify-content: center; gap: 48px; margin-bottom: 8px; }
+.rv-ad .ad-hero .strands { width: 470px; height: auto; display: block; }
+.rv-ad .ad-hero .plus { font-weight: 200; font-size: 90px; line-height: 1; color: var(--rv-dim); margin-top: -10px; }
+.rv-ad .ad-hero .mascot { height: 230px; width: auto; display: block; filter: drop-shadow(0 14px 32px rgba(0, 0, 0, 0.45)); }
+
+.rv-ad .ad-times { display: flex; justify-content: center; gap: 32px; margin: 6px 0 34px; }
+.rv-ad .ad-time {
+  min-width: 420px; padding: 18px 34px 20px;
+  border-radius: 20px;
+  border: 1.5px solid color-mix(in srgb, var(--acc) 60%, transparent);
+  background: color-mix(in srgb, var(--acc) 9%, var(--rv-panel));
+}
+.rv-ad .ad-time .d { font-size: 19px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--acc); }
+.rv-ad .ad-time .t { font-family: var(--font-display); font-size: 50px; font-weight: 700; letter-spacing: -0.01em; color: var(--rv-text); line-height: 1.15; margin-top: 4px; }
+
+.rv-ad .ad-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  border-top: 1px solid var(--rv-line); padding-top: 24px; text-align: left;
+}
+.rv-ad .ad-bar .where { font-size: 28px; color: var(--rv-muted); }
+.rv-ad .ad-bar .where b { color: var(--rv-text); font-weight: 600; }
+.rv-ad .ad-bar .logo { color: #fff; opacity: 0.9; }

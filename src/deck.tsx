@@ -58,6 +58,13 @@ export const Frag = ({
 const EXPORT =
   typeof window !== "undefined" && new URLSearchParams(window.location.search).has("export");
 
+/** `?loop=10`: kiosk mode. Advance every N seconds, wrap to the start, hide the HUD. */
+const LOOP_MS = (() => {
+  if (typeof window === "undefined") return 0;
+  const v = Number(new URLSearchParams(window.location.search).get("loop"));
+  return Number.isFinite(v) && v > 0 ? v * 1000 : 0;
+})();
+
 const readHash = (max: number): DeckState => {
   const m = /^#\/?(\d+)(?:\.(\d+))?/.exec(window.location.hash);
   const index = Math.min(Math.max(Number(m?.[1] ?? 1) - 1, 0), max - 1);
@@ -183,6 +190,19 @@ export const Deck = ({ slides }: { slides: SlideDef[] }) => {
     return () => window.removeEventListener("keydown", onKey);
   }, [nav, slides.length]);
 
+  // Kiosk loop: one timer per state, so a manual key press restarts the count.
+  useEffect(() => {
+    if (!LOOP_MS) return;
+    const id = setTimeout(() => {
+      setState((s) => {
+        const max = slides[s.index].steps ?? 0;
+        if (s.step < max) return { ...s, step: s.step + 1 };
+        return { index: (s.index + 1) % slides.length, step: 0 };
+      });
+    }, LOOP_MS);
+    return () => clearTimeout(id);
+  }, [state, slides]);
+
   const slide = slides[state.index];
   return (
     <div
@@ -196,7 +216,7 @@ export const Deck = ({ slides }: { slides: SlideDef[] }) => {
           </div>
         </StepContext.Provider>
       </div>
-      {EXPORT ? null : (
+      {EXPORT || LOOP_MS ? null : (
         <>
           <div className="hud">
             {state.index + 1} / {slides.length}
