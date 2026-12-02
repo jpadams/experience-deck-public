@@ -1,6 +1,10 @@
 to run:
 `pnpm install && pnpm run dev`
 
+![The booth loop: one slide per talk with its time slots, ON NOW and UP NEXT tags](docs/booth-loop.gif)
+
+_Shown with `?loop=3&all=true&now=2026-12-01T13:45`: Kate's talk is ON NOW and Jacob's is UP NEXT, so those two slides hold for 6 s._
+
 By default only upcoming talk time slots and talk slides will be shown. Passed slots and slides will be dropped from rotation. Checked every 15 secs against system clock.
 To override and show all slides use `?all=true` query param
 
