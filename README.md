@@ -1,5 +1,6 @@
 to run:
 `pnpm install && pnpm run dev`
+open: [http://localhost:5173/?loop=5#/1](http://localhost:5173/?loop=5#/1)
 
 ![The booth loop: one slide per talk with its time slots, ON NOW and UP NEXT tags](docs/booth-loop.gif)
 
@@ -15,6 +16,12 @@ with 5 seconds between them
 
 [http://localhost:5173/#/4](http://localhost:5173/#/4)
 stay on slide 4
+
+Slide numbers (`#/1`, `#/4`) are positions in the slides currently shown, not fixed talks. As talks finish and drop out, the numbers shift:
+- `#/1` always starts on the first slide still showing, so `?loop=5#/1` is safe as the booth URL all week.
+- A number past the end opens the last slide; looping wraps back to slide 1.
+- If the slide on screen drops out while looping, the deck goes back to slide 1.
+- The address updates as the loop moves, so a reload resumes there (possibly on a different talk). Bookmark `?loop=5#/1` to always start fresh.
 
 NOTE:
 if port is used, app will use next port available
