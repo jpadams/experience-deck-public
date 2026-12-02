@@ -12,6 +12,8 @@ import {
 export interface SlideDef {
   /** Number of fragment steps beyond the initial state. */
   steps?: number;
+  /** In `?loop=N` mode, how many loop intervals this slide holds (default 1), read each time it shows. */
+  loopHold?: () => number;
   render: () => ReactNode;
 }
 
@@ -193,13 +195,14 @@ export const Deck = ({ slides }: { slides: SlideDef[] }) => {
   // Kiosk loop: one timer per state, so a manual key press restarts the count.
   useEffect(() => {
     if (!LOOP_MS) return;
+    const hold = slides[state.index].loopHold?.() ?? 1;
     const id = setTimeout(() => {
       setState((s) => {
         const max = slides[s.index].steps ?? 0;
         if (s.step < max) return { ...s, step: s.step + 1 };
         return { index: (s.index + 1) % slides.length, step: 0 };
       });
-    }, LOOP_MS);
+    }, LOOP_MS * hold);
     return () => clearTimeout(id);
   }, [state, slides]);
 

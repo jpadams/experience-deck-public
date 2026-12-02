@@ -98,8 +98,9 @@ const TALKS: Talk[] = [
  */
 const NOW_PARAM = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("now");
 const pinned = NOW_PARAM ? new Date(/[zZ]|[+-]\d\d:\d\d$/.test(NOW_PARAM) ? NOW_PARAM : `${NOW_PARAM}${NOW_PARAM.length <= 16 ? ":00" : ""}${VEGAS}`).getTime() : NaN;
+const currentTime = () => (Number.isNaN(pinned) ? Date.now() : pinned);
 const useNow = () => {
-  const [now, setNow] = useState(() => (Number.isNaN(pinned) ? Date.now() : pinned));
+  const [now, setNow] = useState(currentTime);
   useEffect(() => {
     if (!Number.isNaN(pinned)) return;
     const id = setInterval(() => setNow(Date.now()), 15_000);
@@ -108,14 +109,12 @@ const useNow = () => {
   return now;
 };
 
-/** The run on now, or else the next to start; null once the last talk ends. */
-const nextRun = (now: number): Run | null => {
-  let best: Run | null = null;
-  for (const t of TALKS)
-    for (const r of t.runs)
-      if (at(r.iso, r.end) > now && (!best || at(r.iso, r.start) < at(best.iso, best.start))) best = r;
-  return best;
-};
+const ALL_RUNS = TALKS.flatMap((t) => t.runs);
+/** The run in its slot right now, if any. */
+const onNow = (now: number) => ALL_RUNS.find((r) => at(r.iso, r.start) <= now && now < at(r.iso, r.end)) ?? null;
+/** The next run to start; null after the last one starts. */
+const upNext = (now: number) =>
+  ALL_RUNS.filter((r) => at(r.iso, r.start) > now).sort((a, b) => at(a.iso, a.start) - at(b.iso, b.start))[0] ?? null;
 
 const until = (ms: number) => {
   const m = Math.ceil(ms / 60_000);
@@ -123,15 +122,14 @@ const until = (ms: number) => {
   return m < 60 ? `in ${m} min` : `in ${Math.floor(m / 60)} h ${m % 60 ? `${m % 60} min` : ""}`.trim();
 };
 
-const TimeCard = ({ r, next, now }: { r: Run; next: boolean; now: number }) => {
-  const live = next && at(r.iso, r.start) <= now;
-  const soon = next && !live ? until(at(r.iso, r.start) - now) : "";
+const TimeCard = ({ r, tag, now }: { r: Run; tag: "now" | "next" | null; now: number }) => {
+  const soon = tag === "next" ? until(at(r.iso, r.start) - now) : "";
   return (
-    <div className={`ad-time ${next ? "next" : ""}`}>
-      {next ? (
+    <div className={`ad-time ${tag ? "next" : ""}`}>
+      {tag ? (
         <div className="ad-flag">
           <span className="dot" />
-          {live ? "On now" : "Next talk"}
+          {tag === "now" ? "On now" : "Up next"}
           {soon ? <span className="soon"> · {soon}</span> : null}
         </div>
       ) : null}
@@ -143,7 +141,8 @@ const TimeCard = ({ r, next, now }: { r: Run; next: boolean; now: number }) => {
 
 const TalkSlide = ({ talk }: { talk: Talk }) => {
   const now = useNow();
-  const next = nextRun(now);
+  const live = onNow(now);
+  const next = upNext(now);
   return (
   <section
     className={`slide rv rv-ad on-dark ${talk.hero ? "has-hero" : ""}`}
@@ -161,7 +160,7 @@ const TalkSlide = ({ talk }: { talk: Talk }) => {
     </div>
     <div className="ad-times">
       {talk.runs.map((r) => (
-        <TimeCard key={r.iso} r={r} next={r === next} now={now} />
+        <TimeCard key={r.iso} r={r} tag={r === live ? "now" : r === next ? "next" : null} now={now} />
       ))}
     </div>
     <div className="ad-bar">
@@ -174,4 +173,11 @@ const TalkSlide = ({ talk }: { talk: Talk }) => {
   );
 };
 
-export const slides: SlideDef[] = TALKS.map((talk) => ({ render: () => <TalkSlide talk={talk} /> }));
+export const slides: SlideDef[] = TALKS.map((talk) => ({
+  // In ?loop=N mode, a slide carrying an ON NOW or UP NEXT tag holds twice as long.
+  loopHold: () => {
+    const now = currentTime();
+    return talk.runs.some((r) => r === onNow(now) || r === upNext(now)) ? 2 : 1;
+  },
+  render: () => <TalkSlide talk={talk} />,
+}));
