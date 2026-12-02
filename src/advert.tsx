@@ -3,8 +3,8 @@
  * (booth 732, Venetian Expo Hall B), in the style of the re:Invent title
  * slide (src/reinvent.tsx). Times come from the booth schedule, 1–3 Dec 2026.
  */
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
-import type { SlideDef } from "./deck";
+import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { Deck, type SlideDef } from "./deck";
 import { Logo } from "./brand/Blobs";
 import strandsUrl from "./assets/strands-wordmark.svg";
 import relateUrl from "./assets/relate-mascot.svg";
@@ -96,7 +96,12 @@ const TALKS: Talk[] = [
  * The current time, refreshed every 15 s. `?now=2026-12-01T15:10` pins it
  * (read as Las Vegas time unless it carries its own offset) for checking.
  */
-const NOW_PARAM = typeof window === "undefined" ? null : new URLSearchParams(window.location.search).get("now");
+const PARAMS = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
+const NOW_PARAM = PARAMS.get("now");
+/** `?all=true` shows every talk and slot; by default only what is still to come this week. */
+const SHOW_ALL = PARAMS.has("all") && !["false", "0"].includes(PARAMS.get("all") ?? "");
+/** A slot stays until its end time, so a talk ON NOW keeps its slide. */
+const shownRuns = (talk: Talk, now: number) => (SHOW_ALL ? talk.runs : talk.runs.filter((r) => now < at(r.iso, r.end)));
 const pinned = NOW_PARAM ? new Date(/[zZ]|[+-]\d\d:\d\d$/.test(NOW_PARAM) ? NOW_PARAM : `${NOW_PARAM}${NOW_PARAM.length <= 16 ? ":00" : ""}${VEGAS}`).getTime() : NaN;
 const currentTime = () => (Number.isNaN(pinned) ? Date.now() : pinned);
 const useNow = () => {
@@ -159,7 +164,7 @@ const TalkSlide = ({ talk }: { talk: Talk }) => {
       <div className="ad-speaker">{talk.speaker}</div>
     </div>
     <div className="ad-times">
-      {talk.runs.map((r) => (
+      {shownRuns(talk, now).map((r) => (
         <TimeCard key={r.iso} r={r} tag={r === live ? "now" : r === next ? "next" : null} now={now} />
       ))}
     </div>
@@ -173,11 +178,47 @@ const TalkSlide = ({ talk }: { talk: Talk }) => {
   );
 };
 
-export const slides: SlideDef[] = TALKS.map((talk) => ({
+const talkSlide = (talk: Talk): SlideDef => ({
   // In ?loop=N mode, a slide carrying an ON NOW or UP NEXT tag holds twice as long.
   loopHold: () => {
     const now = currentTime();
     return talk.runs.some((r) => r === onNow(now) || r === upNext(now)) ? 2 : 1;
   },
   render: () => <TalkSlide talk={talk} />,
-}));
+});
+
+/** Shown by default once every booth talk has finished. */
+const WrapSlide = () => (
+  <section className="slide rv rv-ad on-dark" style={{ "--acc": "#8fe3e8" } as CSSProperties}>
+    <div className="ad-glow" />
+    <div className="ad-event">
+      <span>AWS re:Invent 2026 · Las Vegas</span>
+      <span><b>Neo4j booth theater</b></span>
+    </div>
+    <div className="ad-main">
+      <h1>That's a wrap for the booth theater</h1>
+      <div className="ad-speaker">Thanks for joining us</div>
+    </div>
+    <div className="ad-bar">
+      <div className="where">
+        <b>Neo4j booth 732</b> · Venetian Expo Hall B
+      </div>
+      <Logo height={34} />
+    </div>
+  </section>
+);
+const WRAP: SlideDef[] = [{ render: () => <WrapSlide /> }];
+
+/**
+ * The booth deck. By default it drops talks with no slot left this week and
+ * re-checks every 15 s, so it can run all day; `?all=true` keeps every talk.
+ */
+export const AdvertDeck = () => {
+  const now = useNow();
+  const shown = SHOW_ALL ? TALKS : TALKS.filter((t) => shownRuns(t, now).length > 0);
+  const key = shown.map((t) => t.speaker).join("|");
+  // Rebuild the slide list only when the set of talks changes.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const slides = useMemo(() => (shown.length ? shown.map(talkSlide) : WRAP), [key]);
+  return <Deck slides={slides} />;
+};

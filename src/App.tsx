@@ -1,4 +1,3 @@
-import { Deck } from "./deck";
-import { slides } from "./advert";
+import { AdvertDeck } from "./advert";
 
-export const App = () => <Deck slides={slides} />;
+export const App = () => <AdvertDeck />;

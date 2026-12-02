@@ -119,12 +119,12 @@ export const Deck = ({ slides }: { slides: SlideDef[] }) => {
       // Past the last step of the last slide there is nowhere to go, so the
       // state doesn't change and no hold fires. Park the diagrams instead.
       const s = stateRef.current;
-      if (s.index === slides.length - 1 && s.step >= (slides[s.index].steps ?? 0)) {
+      if (s.index === slides.length - 1 && s.step >= (slides[s.index]?.steps ?? 0)) {
         window.dispatchEvent(new Event("flow:hold"));
         return;
       }
       setState((s) => {
-        const max = slides[s.index].steps ?? 0;
+        const max = slides[s.index]?.steps ?? 0;
         if (s.step < max) return { ...s, step: s.step + 1 };
         if (s.index < slides.length - 1) return { index: s.index + 1, step: 0 };
         return s;
@@ -195,10 +195,10 @@ export const Deck = ({ slides }: { slides: SlideDef[] }) => {
   // Kiosk loop: one timer per state, so a manual key press restarts the count.
   useEffect(() => {
     if (!LOOP_MS) return;
-    const hold = slides[state.index].loopHold?.() ?? 1;
+    const hold = slides[state.index]?.loopHold?.() ?? 1;
     const id = setTimeout(() => {
       setState((s) => {
-        const max = slides[s.index].steps ?? 0;
+        const max = slides[s.index]?.steps ?? 0;
         if (s.step < max) return { ...s, step: s.step + 1 };
         return { index: (s.index + 1) % slides.length, step: 0 };
       });
@@ -206,7 +206,13 @@ export const Deck = ({ slides }: { slides: SlideDef[] }) => {
     return () => clearTimeout(id);
   }, [state, slides]);
 
-  const slide = slides[state.index];
+  // The slide list can shrink while the deck runs (a live, clock-filtered
+  // deck); past the end, start over at the first slide.
+  useEffect(() => {
+    if (state.index >= slides.length) setState({ index: 0, step: 0 });
+  }, [state.index, slides.length]);
+
+  const slide = slides[Math.min(state.index, slides.length - 1)];
   return (
     <div
       className={EXPORT ? "deck export" : "deck"}
