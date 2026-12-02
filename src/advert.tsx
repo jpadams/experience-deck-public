@@ -144,6 +144,17 @@ const TimeCard = ({ r, tag, now }: { r: Run; tag: "now" | "next" | null; now: nu
   );
 };
 
+/**
+ * Background drift. Each layer's animation is offset by the wall clock, so
+ * every slide mounts mid-drift at the same point: the background moves on
+ * continuously across slide changes instead of restarting.
+ */
+const DRIFT_A = 9_000, DRIFT_B = 13_000; // ms per leg; keep in step with advert.css
+const drift = () => {
+  const t = Date.now();
+  return { "--drift-a": `-${t % (2 * DRIFT_A)}ms`, "--drift-b": `-${t % (2 * DRIFT_B)}ms` } as CSSProperties;
+};
+
 const TalkSlide = ({ talk }: { talk: Talk }) => {
   const now = useNow();
   const live = onNow(now);
@@ -151,7 +162,7 @@ const TalkSlide = ({ talk }: { talk: Talk }) => {
   return (
   <section
     className={`slide rv rv-ad on-dark ${talk.hero ? "has-hero" : ""}`}
-    style={{ "--acc": talk.accent } as CSSProperties}
+    style={{ "--acc": talk.accent, ...drift() } as CSSProperties}
   >
     <div className="ad-glow" />
     <div className="ad-event">
@@ -189,7 +200,7 @@ const talkSlide = (talk: Talk): SlideDef => ({
 
 /** Shown by default once every booth talk has finished. */
 const WrapSlide = () => (
-  <section className="slide rv rv-ad on-dark" style={{ "--acc": "#8fe3e8" } as CSSProperties}>
+  <section className="slide rv rv-ad on-dark" style={{ "--acc": "#8fe3e8", ...drift() } as CSSProperties}>
     <div className="ad-glow" />
     <div className="ad-event">
       <span>AWS re:Invent 2026 · Las Vegas</span>

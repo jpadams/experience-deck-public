@@ -32,6 +32,7 @@ e.g. 5174, 5175, etc
 - Press `f` for full screen. Arrow keys / space still move between slides in loop mode, and the loop timer restarts after each key press.
 - In loop mode the slide counter and progress bar are hidden.
 - Query params combine, e.g. `?loop=10&all=true`.
+- The background glows drift and pulse. The motion follows the wall clock, so it carries on across slide changes instead of restarting. It stops if the OS has "reduce motion" turned on.
 
 ## ON NOW / UP NEXT tags
 
