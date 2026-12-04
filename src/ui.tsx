@@ -12,6 +12,7 @@ export const Slide = ({
   tone = "light",
   blobs,
   footer = tone !== "navy",
+  footerText = "Context Graphs and Jev",
   style,
 }: {
   children: ReactNode;
@@ -30,6 +31,8 @@ export const Slide = ({
   blobs?: boolean;
   /** The template's title layout has no footer; everything else does. */
   footer?: boolean;
+  /** Right-hand footer text (the talk title). */
+  footerText?: string;
   style?: React.CSSProperties;
 }) => {
   const decorated = blobs ?? ALWAYS_DECORATED.includes(tone);
@@ -52,7 +55,7 @@ export const Slide = ({
           <span className="footer-brand">
             <Logo height={18} />
           </span>
-          <span>Context Graphs and Jev</span>
+          <span>{footerText}</span>
         </div>
       ) : null}
     </section>
@@ -63,7 +66,8 @@ export const Slide = ({
 const KW =
   /\b(const|let|var|function|return|await|async|import|from|export|for|while|if|else|new|class|throw|try|catch|typeof|in|of|null|true|false|def|with|as|match|spawn|enum|test|client|prompt|type|interface|implements|yield|lambda|is|not|and|or|print|self)\b/;
 /** Cypher clauses, upper-case only so they never collide with prose or code. */
-const CYPHER_KW = /\b(MATCH|OPTIONAL|WHERE|RETURN|WITH|ORDER BY|UNWIND|UNION|LIMIT|DESC|IN|OR|AND|NOT)\b/;
+const CYPHER_KW =
+  /\b(MATCH|OPTIONAL|WHERE|RETURN|WITH|ORDER BY|UNWIND|UNION|LIMIT|DESC|ASC|IN|OR|AND|NOT|CREATE|MERGE|SET|DELETE|DETACH|SEARCH|VECTOR|INDEX|FOR|ON|SCORE|AS|OPTIONS|IF|EXISTS|CALL|YIELD|DISTINCT|EXPLAIN)\b/;
 const RULES: [RegExp, string][] = [
   [/(\/\/.*|#(?!").*)/, "tk-cm"],
   [/(`(?:[^`\\]|\\.)*`|"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')/, "tk-str"],

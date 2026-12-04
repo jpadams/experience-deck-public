@@ -1,0 +1,180 @@
+/* Intro deck (src/intro.tsx). Neo4j template tokens from index.css; node
+   colours follow the label: Person = teal2, Project = blue, Skill = amber. */
+:root {
+  --lbl-person: var(--teal2);
+  --lbl-project: var(--blue);
+  --lbl-skill: var(--amber);
+}
+
+/* Show Cypher's -> and <- as typed, not as JetBrains Mono ligature arrows. */
+.slide .code, .slide code, .slide .in-pattern, .in-result, .ig-props text { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+
+.in-center { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 28px; }
+
+/* ── Section dividers ─────────────────────────────────────────────── */
+.slide.in-section .in-section-n { font-family: var(--font-sans); font-size: 88px; font-weight: 100; line-height: 1; color: var(--teal); letter-spacing: -0.02em; }
+.slide.in-section h1 { font-size: 84px; color: var(--navy); }
+.slide.in-section .in-bridge { font-size: 36px; font-weight: 300; color: var(--ink-2); max-width: 1150px; line-height: 1.3; }
+
+/* ── Why graphs ───────────────────────────────────────────────────── */
+.slide ul.in-qs { list-style: none; padding: 0; gap: 18px; }
+.slide ul.in-qs li { font-size: 30px; line-height: 1.3; color: var(--fg); padding-left: 26px; border-left: 4px solid var(--teal); }
+
+/* ── Graph + legend rows ──────────────────────────────────────────── */
+.in-graph-row { flex: 1; min-height: 0; align-items: center; }
+.in-graph { flex: 1.9; min-width: 0; display: flex; align-items: center; justify-content: center; }
+.in-graph svg { width: 100%; max-height: 600px; }
+.in-graph.sm { flex: 1.1; }
+.in-graph.sm svg { max-height: 520px; }
+.slide ol.in-legend { list-style: none; padding: 0; margin: 0; flex: 1; gap: 20px; }
+.in-legend li { border-left: 4px solid var(--fg-border); padding: 2px 0 2px 20px; }
+.in-legend .frag:not([data-hidden="true"]) li { border-left-color: var(--teal); }
+.in-legend h3 { font-size: 27px; }
+.slide .in-legend p { font-size: 21px; line-height: 1.35; }
+
+/* ── IntroGraph SVG ───────────────────────────────────────────────── */
+.ig text { font-family: var(--font-sans); }
+.ig-node, .ig-edge, .ig-props, .ig-vec { transition: opacity 420ms ease; }
+.ig-node circle { stroke-width: 3; transition: stroke-width 300ms ease, stroke 300ms ease; }
+.ig-node.Person circle { fill: var(--lbl-person); stroke: #3a7d87; }
+.ig-node.Project circle { fill: var(--lbl-project); stroke: #4f66df; }
+.ig-node.Skill circle { fill: var(--lbl-skill); stroke: #d48a00; }
+.ig-node.ig-hot circle { stroke: var(--navy); stroke-width: 6; }
+.ig-name { font-size: 17px; font-weight: 700; fill: #fff; }
+.ig-node.Skill .ig-name { fill: var(--ink); }
+.ig-label { fill: var(--bg); stroke: var(--fg-border); stroke-width: 1.5; }
+.ig-label-text { font-size: 14px; font-weight: 600; fill: var(--ink-2); font-family: var(--font-mono) !important; }
+.ig-edge line { stroke: var(--ink-3); stroke-width: 2.4; }
+.ig-edge.ig-hot line { stroke: var(--navy); stroke-width: 4; }
+.ig-head { fill: var(--ink-3); }
+.ig-head.hot { fill: var(--navy); }
+.ig-type { font-size: 13.5px; font-weight: 700; fill: var(--ink-2); letter-spacing: 0.04em; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
+.ig-edge.ig-hot .ig-type { fill: var(--navy); }
+.ig-relprop { fill: var(--green-ink); font-family: var(--font-mono); font-weight: 600; letter-spacing: 0; }
+.ig-dim { opacity: 0.18 !important; }
+.ig-props rect { fill: var(--paper); stroke: var(--green); stroke-width: 1.5; }
+.ig-props text { font-family: var(--font-mono) !important; font-size: 14px; fill: var(--green-ink); font-weight: 500; white-space: pre; }
+.ig-vec-bg { fill: var(--bg); stroke: var(--fg-border); stroke-width: 1.2; }
+.ig-q { fill: var(--paper); stroke: var(--coral); stroke-width: 2; }
+.ig-q-text { font-size: 19px; font-weight: 600; fill: var(--ink); }
+.ig-vec-link { stroke: var(--navy); stroke-width: 3; stroke-dasharray: 7 6; }
+.ig-vec-label { font-size: 14px; font-weight: 700; fill: var(--navy); letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* ── Whiteboard sentence ──────────────────────────────────────────── */
+.slide p.in-sentence { font-size: 50px; line-height: 1.6; font-weight: 300; color: var(--fg); max-width: 1300px; text-align: center; }
+.in-w { border-radius: 10px; padding: 0 8px; transition: background 300ms ease, box-shadow 300ms ease, color 300ms ease; }
+.in-w.noun.on { background: rgba(76, 153, 164, 0.2); box-shadow: inset 0 -4px 0 var(--teal2); font-weight: 600; }
+.in-w.verb.on { background: rgba(1, 64, 99, 0.1); box-shadow: inset 0 -4px 0 var(--navy); font-weight: 600; color: var(--navy); }
+.in-w.prop.on { background: rgba(111, 166, 70, 0.16); box-shadow: inset 0 -4px 0 var(--green); color: var(--green-ink); }
+.in-keys { display: flex; gap: 24px; min-height: 52px; }
+.in-key { display: inline-block; font-size: 24px; font-weight: 600; padding: 8px 20px; border-radius: 999px; border: 2px solid; }
+.in-key.noun { border-color: var(--teal2); color: #2f6b74; }
+.in-key.verb { border-color: var(--navy); color: var(--navy); }
+.in-key.prop { border-color: var(--green); color: var(--green-ink); }
+
+/* ── Pattern anatomy ──────────────────────────────────────────────── */
+.slide p.in-pattern { font-family: var(--font-mono); font-size: 42px; color: var(--ink-3); white-space: nowrap; margin: 6px 0 0; letter-spacing: -0.01em; }
+.pn { transition: color 300ms ease, background 300ms ease; border-radius: 6px; }
+.pn.node.on { color: var(--ink); }
+.pn.label.on { color: #b9791d; font-weight: 700; }
+.pn.rel.on { color: var(--navy); font-weight: 700; }
+.pn.prop.on { color: var(--green-ink); }
+.slide ul.in-anatomy { list-style: none; padding: 0; gap: 22px; flex: 0.9; }
+.slide ul.in-anatomy li { font-size: 25px; }
+.in-anatomy code { font-size: 0.9em !important; }
+
+/* ── Result tables ────────────────────────────────────────────────── */
+.in-result { border-collapse: collapse; font-family: var(--font-mono); font-size: 18px; align-self: flex-start; border: 1px solid var(--fg-border); border-radius: 10px; overflow: hidden; }
+.in-result th { text-align: left; font-weight: 600; background: var(--bg-muted); color: var(--ink-2); padding: 8px 18px; border-bottom: 1px solid var(--fg-border); }
+.in-result td { padding: 8px 18px; color: var(--green-ink); border-bottom: 1px solid var(--fg-border); }
+.in-result tr:last-child td { border-bottom: 0; }
+.in-result tr.dim td { color: var(--ink-3); }
+
+/* ── Exact vs fuzzy ───────────────────────────────────────────────── */
+.in-mismatch { display: flex; flex-direction: column; gap: 22px; }
+.in-mismatch > div { display: grid; grid-template-columns: 220px 1fr; align-items: baseline; gap: 20px; }
+.in-mm-k { font-size: 16px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--yellow); }
+.slide.on-dark .in-mismatch .lead { font-size: 40px; }
+
+/* ── Embeddings ───────────────────────────────────────────────────── */
+.in-embed-head { display: flex; flex-direction: column; gap: 14px; }
+.slide p.in-embed-fn { font-size: 22px; display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; }
+.in-embed-fn .arrow { color: var(--teal); font-weight: 600; }
+.es { width: 100%; max-width: 1300px; max-height: 560px; }
+.es-frame { fill: var(--paper); stroke: var(--fg-border); }
+.es text { font-family: var(--font-sans); font-size: 19px; fill: var(--ink-2); paint-order: stroke; stroke: var(--paper); stroke-width: 7px; stroke-linejoin: round; }
+.es-pt { transition: opacity 400ms ease; }
+.es-pt.es-fade { opacity: 0.3; }
+.es-pt circle { stroke: #fff; stroke-width: 2; }
+.es-pt.fraud circle { fill: var(--coral); }
+.es-pt.supply circle { fill: var(--blue); }
+.es-pt.people circle { fill: var(--teal2); }
+.es-link { stroke: var(--navy); stroke-width: 2.5; stroke-dasharray: 6 5; transition: opacity 400ms ease; }
+.es-q { transition: opacity 400ms ease; }
+.es-q path { fill: var(--navy); }
+.es text.es-q-text { font-size: 22px; font-weight: 700; fill: var(--navy); }
+.es text.es-note { font-size: 14px; fill: var(--ink-3); letter-spacing: 0.04em; }
+
+/* ── Limits / pipeline / loop ─────────────────────────────────────── */
+.card.in-limit { height: 100%; border-top: 5px solid var(--coral); }
+.card.in-limit h3 { font-size: 30px; }
+.in-pipe { display: flex; gap: 22px; align-items: stretch; }
+.in-pipe-box { width: 300px; border: 2px solid var(--fg-border); border-radius: 18px; padding: 24px 26px; background: var(--paper); display: flex; flex-direction: column; gap: 8px; transition: opacity 350ms ease, border-color 350ms ease, transform 350ms ease; position: relative; }
+.in-pipe-box + .in-pipe-box::before { content: "→"; position: absolute; left: -21px; top: 50%; transform: translate(-50%, -50%); color: var(--teal); font-size: 26px; }
+.in-pipe-box.hot { border-color: var(--teal); background: rgba(10, 97, 144, 0.07); transform: translateY(-8px); }
+.in-pipe-box.dim { opacity: 0.45; }
+.in-pipe-n { font-size: 54px; font-weight: 100; color: var(--teal); line-height: 1; }
+.in-pipe-box h3 { font-size: 30px; }
+.slide .in-pipe-box p { font-size: 21px; }
+
+.in-loop { display: flex; align-items: stretch; gap: 14px; }
+.in-loop-box { width: 300px; border: 2px solid var(--fg-border); border-radius: 18px; padding: 22px 24px; background: var(--paper); display: flex; flex-direction: column; gap: 8px; }
+.slide .in-loop-box p { font-size: 20px; line-height: 1.35; }
+.in-loop-box h3 { font-size: 25px; }
+.in-loop-box.llm { border-color: var(--llm); background: var(--llm-bg); }
+.in-loop-box.llm h3 { color: var(--llm-ink); }
+.in-loop-box.tools { border-color: var(--teal); background: rgba(10, 97, 144, 0.06); }
+.in-loop-box.tools h3 { color: var(--teal); }
+.in-loop-box.graph { border-color: var(--navy); }
+.in-loop-box.graph h3 { color: var(--navy); }
+.in-loop-arrow { align-self: center; font-size: 34px; color: var(--teal); }
+
+/* ── Aura Agent tools ─────────────────────────────────────────────── */
+.in-tools { flex: none; align-items: stretch; margin: auto 0; }
+.in-tools > .frag { display: flex; }
+.card.in-tool { flex: 1; gap: 14px; border-top-width: 6px; padding: 28px 30px; }
+.card.in-tool h3 { font-size: 34px; }
+.slide .card.in-tool p { font-size: 22px; }
+.card.in-tool.t0 { border-top-color: var(--teal); }
+.card.in-tool.t1 { border-top-color: var(--navy); }
+.card.in-tool.t2 { border-top-color: var(--llm); }
+.in-tool-when { font-size: 15px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); }
+.slide .card.in-tool p.in-tool-back { margin-top: auto; font-size: 19px; color: var(--teal); font-weight: 600; }
+
+/* ── Build steps ──────────────────────────────────────────────────── */
+.slide ol.in-build { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; margin: 20px 0 10px; }
+.in-build li { display: flex; flex-direction: column; gap: 12px; border-top: 3px solid var(--teal); padding-top: 16px; }
+.in-build .n { font-size: 64px; font-weight: 100; line-height: 1; color: var(--teal); }
+.in-build h3 { font-size: 25px; margin-bottom: 6px; }
+.slide .in-build p { font-size: 19px; line-height: 1.35; }
+
+/* ── Closing ──────────────────────────────────────────────────────── */
+.slide .in-links { max-width: 1100px; gap: 22px 60px; }
+.slide.on-dark .in-links .desc { color: rgba(255, 255, 255, 0.7); }
+.slide.on-dark .in-links a { font-size: 24px; }
+
+/* Code call-outs (Code mark=…) */
+.slide .code .tk-mark { color: var(--teal); font-weight: 700; background: rgba(10, 97, 144, 0.09); border-radius: 4px; }
+.card.in-limit { padding: 34px 34px 38px; }
+.slide .card.in-limit p { font-size: 24px; }
+
+/* Multi-line highlights: block rows instead of the base inline-block, so
+   consecutive highlighted lines stack instead of flowing side by side. */
+.slide .code .hl { display: block; width: auto; }
+.in-result.compact { font-size: 16px; }
+.in-result.compact th, .in-result.compact td { padding: 7px 12px; white-space: nowrap; }
+.slide pre.in-tool-ex { font-family: var(--font-mono); font-size: 16px; line-height: 1.5; margin: 4px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--fg-border); color: var(--ink-2); white-space: pre; overflow: hidden; font-variant-ligatures: none; }
+.slide .in-build h3 { font-size: 28px; }
+.slide .in-build p { font-size: 22px; }
+.slide.in-closing .slide-body { justify-content: flex-start; padding-top: 110px; }
+.slide.in-closing .in-links .desc { font-size: 18px; color: #fff; }
