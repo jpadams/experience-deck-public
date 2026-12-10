@@ -23,6 +23,11 @@
  *   pnpm export -- --base http://localhost:4173   use a server you already run
  *   pnpm export -- --no-build            skip `vite build` (dist/ must exist)
  *   pnpm export -- --keep-frames         keep the per-frame PNGs under export/frames/
+ *   pnpm export -- --out export/foo      output directory (default export/)
+ *   pnpm export -- --title "…"           PPTX title (default: slide 1's <h1>)
+ *
+ * The PPTX is named after the deck App.tsx imports (e.g. export/reinvent.pptx).
+ * Links on a slide become clickable hotspots over the image.
  *
  * Output goes to export/ (gitignored), never under dist/, which the build empties.
  */
@@ -78,15 +83,21 @@ if (VIDEO !== "none") {
   }
 }
 
-// ── Slide order and step counts, from the `slides` array in src/slides.tsx ──
-const src = readFileSync(resolve(root, "src/slides.tsx"), "utf8");
+// ── Slide order and step counts, from the `slides` array of the deck that
+// src/App.tsx imports (`import { slides } from "./<deck>"`) ──
+const deckName =
+  /import\s*\{\s*slides\s*\}\s*from\s*["']\.\/([\w-]+)["']/.exec(
+    readFileSync(resolve(root, "src/App.tsx"), "utf8"),
+  )?.[1] ?? "slides";
+const deckFile = `src/${deckName}.tsx`;
+const src = readFileSync(resolve(root, deckFile), "utf8");
 const block = src.slice(src.indexOf("export const slides"));
 const defs = [...block.matchAll(/\{\s*(?:steps:\s*(\d+),\s*)?render:\s*\(\)\s*=>\s*<(\w+)\s*\/>\s*\}/g)].map((m) => ({
   name: m[2],
   steps: Number(m[1] ?? 0),
 }));
 if (!defs.length) {
-  console.error("Could not read the slides array from src/slides.tsx");
+  console.error(`Could not read the slides array from ${deckFile}`);
   process.exit(1);
 }
 
@@ -259,6 +270,17 @@ const notesOf = () =>
     return parts.filter(Boolean).join('\\n').replace(/\\n{3,}/g, '\\n\\n').trim();
   })()`);
 
+// Visible http(s) links on the stage, as fractions of the 1600×900 viewport,
+// so the PPTX can lay clickable hotspots over the screenshot.
+const linksOf = () =>
+  evaluate(`[...document.querySelectorAll('section.slide a[href^="http"]')].map((a) => {
+    const r = a.getBoundingClientRect();
+    return { url: a.href, x: r.left / innerWidth, y: r.top / innerHeight, w: r.width / innerWidth, h: r.height / innerHeight };
+  }).filter((l) => l.w > 0 && l.h > 0)`);
+
+const titleOf = () =>
+  evaluate(`(document.querySelector('section.slide h1')?.innerText ?? document.title).replace(/\\s+/g, ' ').trim()`);
+
 // ── Animation frames → gif / mp4 ─────────────────────────────────────
 const encode = (framesDir, base, holdFile) => {
   const outputs = { cover: holdFile };
@@ -300,6 +322,7 @@ const encode = (framesDir, base, holdFile) => {
 
 // ── Render every slide ───────────────────────────────────────────────
 const shots = [];
+let deckTitle = opt("title", "");
 for (let i = 0; i < defs.length; i++) {
   const d = defs[i];
   const n = i + 1;
@@ -310,9 +333,11 @@ for (let i = 0; i < defs.length; i++) {
     const file = resolve(OUT, `${stem}.png`);
     process.stdout.write(`slide ${n}/${defs.length} step ${step} ${d.name} … `);
     await openSlide(n, step);
+    if (n === 1 && !deckTitle) deckTitle = await titleOf();
     await screenshot(file);
     const notes = await notesOf();
-    const shot = { n, step, name: d.name, file, notes, media: null };
+    const links = await linksOf();
+    const shot = { n, step, name: d.name, file, notes, links, media: null };
 
     const roots = VIDEO === "none" ? [] : await evaluate("window.__flow ? window.__flow.roots() : []");
     if (roots.length) {
@@ -341,7 +366,7 @@ if (!KEEP_FRAMES) rmSync(resolve(OUT, "frames"), { recursive: true, force: true 
 const { default: PptxGenJS } = await import("pptxgenjs");
 const pptx = new PptxGenJS();
 pptx.layout = "LAYOUT_WIDE"; // 13.333 × 7.5 in, 16:9
-pptx.title = "Experience Is Abundant. Knowledge Is Distilled.";
+pptx.title = deckTitle || deckName;
 pptx.author = "Jeremy Adams · Neo4j";
 const full = { x: 0, y: 0, w: "100%", h: "100%" };
 for (const s of shots) {
@@ -355,9 +380,18 @@ for (const s of shots) {
   } else {
     slide.addImage({ path: s.file, ...full });
   }
+  const W = 13.333, H = 7.5; // LAYOUT_WIDE, inches
+  for (const l of s.links) {
+    slide.addShape(pptx.ShapeType.rect, {
+      x: l.x * W, y: l.y * H, w: l.w * W, h: l.h * H,
+      fill: { color: "FFFFFF", transparency: 100 },
+      line: { type: "none" },
+      hyperlink: { url: l.url, tooltip: l.url },
+    });
+  }
   if (s.notes) slide.addNotes(s.notes);
 }
-const pptxPath = resolve(OUT, "experience-deck.pptx");
+const pptxPath = resolve(OUT, `${deckName}.pptx`);
 await pptx.writeFile({ fileName: pptxPath });
 const animated = shots.filter((s) => s.media).length;
 console.log(`\n${shots.length} slides${animated ? ` (${animated} animated as ${VIDEO})` : ""} → ${pptxPath}`);
