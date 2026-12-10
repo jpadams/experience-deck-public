@@ -190,8 +190,8 @@ const DemoSlide = () => (
       </Frag>
       <Frag at={2} className="fhe-beat">
         <span className="q">“What if Acme buys 60% of Delta?” — do(X) on the graph</span>
-        <span className="band critical">CRITICAL</span>
-        <span className="why">13 entities, 55 items</span>
+        <span className="band breached">BREACHED</span>
+        <span className="why">13 entities, 58 items · 1.13× limit</span>
       </Frag>
     </div>
   </S>

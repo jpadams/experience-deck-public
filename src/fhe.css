@@ -65,3 +65,4 @@
 
 .fhe-list { margin: 12px 0 0; padding-left: 24px; display: flex; flex-direction: column; gap: 10px; }
 .fhe-list li { font-size: 21px; line-height: 1.35; }
+.band.breached { background: #8b1a00; }
