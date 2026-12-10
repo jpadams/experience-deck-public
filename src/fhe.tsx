@@ -36,7 +36,11 @@ const TitleSlide = () => (
 // ── 2 · The question and why it's hard ───────────────────────────────
 const QuestionSlide = () => (
   <S kicker="THE BUSINESS QUESTION">
-    <h2>“Are we over our limit for the Acme group?”</h2>
+    <h2>“How close are we to our exposure limit on the Acme group?”</h2>
+    <p className="lead" style={{ fontSize: 30 }}>
+      <b>Exposure</b>: what the bank could lose if a borrower and everyone tied
+      to it failed. Regulators cap it for each connected group.
+    </p>
     <div className="grow fhe-two">
       <div className="card">
         <span className="tag teal">THE GRAPH PART</span>
