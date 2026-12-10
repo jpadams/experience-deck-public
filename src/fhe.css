@@ -1,0 +1,64 @@
+/* FHE hackathon deck (src/fhe.tsx). Reuses the deck's tokens. */
+.fhe-two { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-content: center; }
+
+.fhe-onto { display: flex; gap: 28px; align-items: stretch; margin-top: 10px; }
+.fhe-onto-root {
+  flex: 0 0 220px; display: flex; flex-direction: column; justify-content: center; gap: 8px;
+  background: var(--navy); color: #fff; border-radius: 16px; padding: 22px 24px;
+}
+.fhe-onto-root .tag { color: var(--cyan); }
+.fhe-onto-root b { font-family: var(--font-display); font-size: 36px; }
+.fhe-onto-root .comprises { font-size: 18px; color: rgba(255, 255, 255, 0.7); letter-spacing: 0.08em; }
+.fhe-onto-grid { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.fhe-ev {
+  border: 2px solid var(--fg-border); border-radius: 12px; padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 4px; transition: all 400ms ease;
+}
+.fhe-ev b { font-size: 24px; }
+.fhe-ev .sys { font-size: 16px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--fg-secondary); }
+.fhe-ev .v { font-size: 19px; color: var(--teal); }
+.fhe-ev .v.muted { color: var(--fg-secondary); font-style: italic; }
+.fhe-ev.on { border-color: var(--teal); background: rgba(10, 97, 144, 0.07); }
+.fhe-ev.add.on { border-color: var(--green); background: rgba(111, 166, 70, 0.12); }
+.fhe-ev.off { opacity: 0.38; border-style: dashed; }
+
+.fhe-parties { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 14px 0 18px; }
+.fhe-party {
+  border: 1px solid var(--fg-border); border-radius: 14px; padding: 16px 20px;
+  display: flex; flex-direction: column; gap: 6px; background: var(--paper);
+}
+.fhe-party b { font-size: 25px; color: var(--navy); }
+.fhe-party .sees { font-size: 20px; }
+.fhe-party .never { font-size: 17px; color: var(--coral); font-weight: 600; }
+
+.fhe-pipe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; position: relative; }
+.fhe-step {
+  border: 1px solid var(--fg-border); border-radius: 14px; padding: 18px 20px;
+  display: flex; flex-direction: column; gap: 8px; background: var(--paper); position: relative;
+}
+.fhe-step b { font-size: 27px; }
+.fhe-step span:last-child { font-size: 19px; color: var(--fg-secondary); }
+.fhe-step + .fhe-step::before { content: "→"; position: absolute; left: -17px; top: 40%; font-size: 26px; color: var(--teal); }
+.fhe-step.fog { border: 2px solid var(--teal); background: rgba(10, 97, 144, 0.07); }
+
+.fhe-demo { display: flex; flex-direction: column; gap: 16px; margin-top: 12px; }
+.fhe-beat {
+  display: grid; grid-template-columns: 1fr 240px 300px; align-items: center; gap: 20px;
+  border: 1px solid var(--fg-border); border-radius: 14px; padding: 16px 22px;
+}
+.fhe-beat .q { font-size: 26px; }
+.fhe-beat .why { font-size: 19px; color: var(--fg-secondary); }
+.fhe-beat.edit { grid-template-columns: 470px 1fr; background: rgba(111, 166, 70, 0.1); border-color: var(--green); }
+.fhe-beat.edit code { font-size: 22px; }
+.band { font-family: var(--font-sans); font-weight: 800; font-size: 28px; letter-spacing: 0.06em; text-align: center; border-radius: 10px; padding: 8px 0; color: #fff; }
+.band.moderate { background: #3a8fb7; }
+.band.elevated { background: #d9a400; }
+.band.critical { background: var(--coral); }
+
+.fhe-results { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 22px; margin-top: 14px; }
+.fhe-results .card p { margin: 6px 0; }
+.fhe-big { font-family: var(--font-sans); font-weight: 100; font-size: 96px !important; line-height: 1; color: var(--navy); white-space: nowrap; margin: 4px 0 !important; }
+
+.fhe-table { width: 100%; border-collapse: collapse; font-size: 24px; margin: 18px 0; }
+.fhe-table th, .fhe-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--fg-border); }
+.fhe-table th { color: var(--fg-secondary); font-size: 18px; letter-spacing: 0.06em; text-transform: uppercase; }

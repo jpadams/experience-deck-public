@@ -12,6 +12,7 @@ export const Slide = ({
   tone = "light",
   blobs,
   footer = tone !== "navy",
+  footerText = "Beyond MCP · The Enterprise Knowledge Layer",
   style,
 }: {
   children: ReactNode;
@@ -30,6 +31,8 @@ export const Slide = ({
   blobs?: boolean;
   /** The template's title layout has no footer; everything else does. */
   footer?: boolean;
+  /** Footer caption (defaults to the EKL talk's). */
+  footerText?: string;
   style?: React.CSSProperties;
 }) => {
   const decorated = blobs ?? ALWAYS_DECORATED.includes(tone);
@@ -52,7 +55,7 @@ export const Slide = ({
           <span className="footer-brand">
             <Logo height={18} />
           </span>
-          <span>Beyond MCP · The Enterprise Knowledge Layer</span>
+          <span>{footerText}</span>
         </div>
       ) : null}
     </section>
