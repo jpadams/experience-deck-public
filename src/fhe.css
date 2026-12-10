@@ -62,3 +62,6 @@
 .fhe-table { width: 100%; border-collapse: collapse; font-size: 24px; margin: 18px 0; }
 .fhe-table th, .fhe-table td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--fg-border); }
 .fhe-table th { color: var(--fg-secondary); font-size: 18px; letter-spacing: 0.06em; text-transform: uppercase; }
+
+.fhe-list { margin: 12px 0 0; padding-left: 24px; display: flex; flex-direction: column; gap: 10px; }
+.fhe-list li { font-size: 21px; line-height: 1.35; }

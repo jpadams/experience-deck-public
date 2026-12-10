@@ -226,9 +226,36 @@ const ResultsSlide = () => (
   </S>
 );
 
-// ── 8 · Close ───────────────────────────────────────────────────────
+// ── 8 · Caveats and next steps ───────────────────────────────────────
+const CaveatsSlide = () => (
+  <S kicker="HONEST LIMITS">
+    <h2>Caveats and next steps</h2>
+    <div className="fhe-two" style={{ alignItems: "start", marginTop: 10 }}>
+      <div className="card">
+        <span className="tag bad">CAVEATS</span>
+        <ul className="fhe-list">
+          <li>Synthetic book: 315 companies, 1,461 loans, 79 credit lines.</li>
+          <li>The key service sees one exact number per question and assigns the band. Encrypted banding (≈17–23 levels) isn’t built.</li>
+          <li>Auditor copy = a second encryption under the auditor’s key. Keeping that copy away from the auditor is operational, not cryptographic.</li>
+          <li>Honest-but-curious graph: a wrong selection is caught by audit, not prevented.</li>
+          <li>Query policy slows band-edge probing; it doesn’t stop it.</li>
+        </ul>
+      </div>
+      <div className="card accent">
+        <span className="tag teal">NEXT</span>
+        <ul className="fhe-list">
+          <li><b>Threshold decryption</b> for the auditor: a key split between bank + auditor (+ regulator). Every report needs both to agree. No proxy, and nobody can open the whole book alone. One Fog job instead of two.</li>
+          <li>Proxy re-encryption considered and rejected: the proxy’s key converts <em>anything</em>, including the whole book.</li>
+          <li>Keys sent once per session everywhere; more evidence slices (SAP, PagerDuty); real data.</li>
+        </ul>
+      </div>
+    </div>
+  </S>
+);
+
+// ── 9 · Close ───────────────────────────────────────────────────────
 const CloseSlide = () => (
-  <Slide tone="teal" blobs={false} kicker="THE TAKEAWAY">
+  <Slide tone="teal" blobs={false} kicker="THE TAKEAWAY" footerText={FOOT}>
     <div className="grow" style={{ display: "flex", flexDirection: "column", justifyContent: "center", gap: 30 }}>
       <p className="claim" style={{ fontSize: 72 }}>
         The graph decides <em>what</em> counts.
@@ -238,6 +265,9 @@ const CloseSlide = () => (
       <p className="lead" style={{ fontSize: 30 }}>
         Who sees what is enforced by keys, not by trust: the analyst sees a band,
         the auditor sees the books, nobody else sees money.
+      </p>
+      <p className="lead" style={{ fontSize: 26, opacity: 0.9 }}>
+        Next: threshold decryption, so no single party can open the books alone.
       </p>
     </div>
   </Slide>
@@ -288,8 +318,9 @@ export const slides: SlideDef[] = [
   { steps: 2, render: () => <PrivacySlide /> },  // 1:00
   { render: () => <HowSlide /> },                // 1:30
   { steps: 2, render: () => <DemoSlide /> },     // 1:50 live
-  { render: () => <ResultsSlide /> },            // 2:35
-  { render: () => <CloseSlide /> },              // 2:50
+  { render: () => <ResultsSlide /> },            // 2:25
+  { render: () => <CaveatsSlide /> },            // 2:40
+  { render: () => <CloseSlide /> },              // 2:52
   // Backup
   { render: () => <NumbersSlide /> },
   { render: () => <CausalSlide /> },

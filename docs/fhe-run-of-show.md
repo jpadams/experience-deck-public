@@ -12,8 +12,9 @@ wall time; business value; privacy model.
 | 1:00 | Privacy model | Six parties; nobody holds money *and* selection. Click: auditor + analyst. Click: server refuses keys, key service refuses subtraction. |
 | 1:30 | How it works | Cypher → encrypt with public keys → Σ balance×weight on the Fog → band / line items. |
 | 1:50 | **Live** | In Claude Code (MCP `private-exposure`): "What's our exposure to the Acme group?" → MODERATE (~16 s). Run the ontology add (below). Ask again → ELEVATED. If time: "What if Acme Holdings buys 60% of Delta?" → CRITICAL. |
-| 2:35 | Results | Exact to the cent; ~16 s per question; regulatory use. |
-| 2:50 | Takeaway | "The graph decides what counts. The Fog computes it blind." |
+| 2:25 | Results | Exact to the cent; ~16 s per question; regulatory use. |
+| 2:40 | Caveats and next steps | Synthetic data; key service bands; auditor copy custody. Next: threshold decryption (proxy re-encryption rejected: a universal conversion key). |
+| 2:52 | Takeaway | "The graph decides what counts. The Fog computes it blind." |
 
 Before going on stage (in the app folder):
 
