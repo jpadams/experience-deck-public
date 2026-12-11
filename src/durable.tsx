@@ -215,7 +215,7 @@ const PizzaGraph = ({ hot }: { hot: boolean }) => {
         <g key={n.k} className="dv-fade" data-dim={hot && !hotNodes.has(n.k)}>
           <circle cx={n.x} cy={n.y} r={PR} fill={C.panel} stroke={n.c} strokeWidth={hot && hotNodes.has(n.k) ? 4 : 2.5} />
           <text x={n.x} y={n.y + 6} textAnchor="middle" style={{ fontSize: n.name.length > 11 ? 14 : 17, fontWeight: 600, fill: "#eef2f8" }}>{n.name}</text>
-          <text x={n.x} y={n.y + PR + 26} textAnchor="middle" className="t-mono" style={{ fontSize: 15, fill: n.c }}>:{n.label}</text>
+          <text x={n.x} y={n.y < 200 ? n.y - PR - 14 : n.y + PR + 26} textAnchor="middle" className="t-mono" style={{ fontSize: 15, fill: n.c }}>:{n.label}</text>
         </g>
       ))}
     </svg>
@@ -245,9 +245,10 @@ const CypherSlide = () => {
         <div className="col" style={{ flex: 1.05, gap: 16, justifyContent: "center" }}>
           <PizzaGraph hot={step >= 1} />
           <div className="dv-legend">
-            <span><b className="n">( )</b> nodes, with <b className="l">:Labels</b></span>
-            <span><b className="r">-[:TYPE]-&gt;</b> typed, directed relationships</span>
-            <span><b className="p">{"{ }"}</b> properties on both</span>
+            <span><b className="n">( )</b>nodes</span>
+            <span><b className="l">:Label</b>kinds</span>
+            <span><b className="r">-[:TYPE]-&gt;</b>relationships</span>
+            <span><b className="p">{"{ }"}</b>properties</span>
           </div>
         </div>
         <div className="col" style={{ flex: 1, gap: 18, justifyContent: "center" }}>
@@ -272,16 +273,19 @@ const USES = [
   {
     h: "Knowledge graph",
     p: "Explicit entities and relationships from your data: inspectable, and they keep their provenance.",
+    pat: "(:Service)-[:OWNED_BY]->(:Team)\n(:Incident)-[:ROOT_CAUSE]->(:Service)",
     ex: "Starter: services, teams, on-call, incidents, runbooks",
   },
   {
     h: "GraphRAG",
     p: "Vector or full-text search finds where to start. The graph supplies the context: who, what's connected, how many.",
+    pat: "search → (:Chunk)-[:MENTIONS]->(e)\n(e)-[*1..2]-(context) → prompt",
     ex: "Starter: search_knowledge, then blast_radius",
   },
   {
     h: "Graph memory",
     p: "What the agent saw and did, linked to the entities it touched, so recall follows relationships, not just similarity.",
+    pat: "(:Thread)-[:ASKED]->(:Question)\n(:Question)-[:CITED]->(:Chunk)",
     ex: "Hack idea: a second, writable .rl per agent",
   },
 ];
@@ -300,6 +304,7 @@ const UsesSlide = () => (
           <span className="n">{i + 1}</span>
           <h3>{u.h}</h3>
           <p>{u.p}</p>
+          <pre className="dv-pat">{u.pat}</pre>
           <div className="ex">{u.ex}</div>
         </div>
       ))}
@@ -534,13 +539,13 @@ def blast_radius(service: str, max_hops: int = 3) -> str:
 
 type N = { k: string; x: number; y: number; r: number; l: string[]; c: string };
 const NODES: N[] = [
-  { k: "service", x: 330, y: 220, r: 58, l: ["Service"], c: C.relate },
-  { k: "team", x: 548, y: 72, r: 46, l: ["Team"], c: C.relate2 },
-  { k: "person", x: 300, y: 56, r: 46, l: ["Person"], c: C.agent },
-  { k: "incident", x: 96, y: 170, r: 52, l: ["Incident"], c: C.dbms },
-  { k: "runbook", x: 120, y: 388, r: 50, l: ["Runbook"], c: C.muted },
-  { k: "document", x: 360, y: 420, r: 52, l: ["Document"], c: C.muted },
-  { k: "chunk", x: 572, y: 330, r: 48, l: ["Chunk"], c: C.relate },
+  { k: "service", x: 300, y: 230, r: 58, l: ["Service"], c: C.relate },
+  { k: "team", x: 548, y: 88, r: 46, l: ["Team"], c: C.relate2 },
+  { k: "person", x: 290, y: 56, r: 46, l: ["Person"], c: C.agent },
+  { k: "incident", x: 90, y: 176, r: 52, l: ["Incident"], c: C.dbms },
+  { k: "runbook", x: 110, y: 404, r: 50, l: ["Runbook"], c: C.muted },
+  { k: "document", x: 336, y: 428, r: 52, l: ["Document"], c: C.muted },
+  { k: "chunk", x: 566, y: 404, r: 48, l: ["Chunk"], c: C.relate },
 ];
 const EDGES: [string, string, string][] = [
   ["person", "team", "ON_CALL_FOR"],
@@ -575,10 +580,10 @@ const GraphModel = () => {
         );
       })}
       <path
-        d={`M${s.x + 40} ${s.y + 42} C ${s.x + 120} ${s.y + 120}, ${s.x + 150} ${s.y - 20}, ${s.x + 58} ${s.y + 4}`}
+        d={`M${s.x + 54} ${s.y - 22} C ${s.x + 150} ${s.y - 60}, ${s.x + 150} ${s.y + 60}, ${s.x + 58} ${s.y + 22}`}
         fill="none" stroke={C.relate} strokeWidth={2} markerEnd={`url(#${id}-relate)`}
       />
-      <text x={s.x + 150} y={s.y + 62} textAnchor="middle" className="t-edge" style={{ ...halo, stroke: C.bg, fontSize: 13, fill: C.relate }}>DEPENDS_ON</text>
+      <text x={s.x + 176} y={s.y + 5} textAnchor="middle" className="t-edge" style={{ ...halo, stroke: C.bg, fontSize: 13, fill: C.relate }}>DEPENDS_ON</text>
       {NODES.map((n) => (
         <g key={n.k}>
           <circle cx={n.x} cy={n.y} r={n.r} fill={C.panel} stroke={n.c} strokeWidth={2.5} />
@@ -616,6 +621,7 @@ const StarterSlide = () => (
 // ═══════════════════════════════════════════════════════════════════
 const DurableArt = () => {
   const id = "dur";
+  const step = useStep();
   return (
     <svg viewBox="0 0 760 560" style={{ width: "100%", height: "100%" }}>
       <Markers id={id} />
@@ -629,14 +635,15 @@ const DurableArt = () => {
       <Box x={530} y={226} w={190} h={150} stroke={C.relate} fill="rgba(143,227,232,0.10)" title="Relate" sub="orbital.rl" sub2="in process" titleFill={C.relate} />
       <Box x={20} y={226} w={230} h={150} stroke={C.relate2} title="Diagrid" sub="each LLM + tool call" sub2="is a checkpoint" titleFill={C.relate2} />
       <Arrow id={id} x1={252} y1={301} x2={298} y2={301} color="relate2" both />
-      <G at={1}>
-        <text x={420} y={452} textAnchor="middle" style={{ fontSize: 40, fontWeight: 700, fill: "#ff7b72" }}>✕ killed mid tool call</text>
-        <text x={420} y={492} textAnchor="middle" className="t-sub">like an out-of-memory kill</text>
-      </G>
-      <G at={2}>
-        <text x={135} y={430} textAnchor="middle" className="t-sub" style={{ fill: C.relate2 }}>resumes from</text>
-        <text x={135} y={452} textAnchor="middle" className="t-sub" style={{ fill: C.relate2 }}>the last checkpoint</text>
-      </G>
+      <g className="frag-g" data-hidden={step !== 1}>
+        <rect x={300} y={180} width={440} height={220} rx={18} fill="rgba(255,123,114,0.10)" stroke="#ff7b72" strokeWidth={3} />
+        <text x={520} y={456} textAnchor="middle" style={{ fontSize: 34, fontWeight: 700, fill: "#ff7b72" }}>✕ killed mid tool call</text>
+        <text x={520} y={492} textAnchor="middle" className="t-sub">like an out-of-memory kill</text>
+      </g>
+      <g className="frag-g" data-hidden={step < 2}>
+        <text x={520} y={456} textAnchor="middle" style={{ fontSize: 34, fontWeight: 700, fill: C.relate2 }}>↻ restarted, resumed</text>
+        <text x={520} y={492} textAnchor="middle" className="t-sub">from the last checkpoint in Diagrid</text>
+      </g>
       <G at={3}>
         <text x={575} y={160} textAnchor="start" className="t-edge" style={{ ...halo, stroke: C.bg, fill: C.dbms }}>  GetTask</text>
       </G>

@@ -16,10 +16,10 @@
 /* Cypher slide */
 .rv svg .dv-fade { transition: opacity 340ms ease; }
 .rv svg .dv-fade[data-dim="true"] { opacity: 0.25; }
-.dv-legend { display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; font-size: 20px; color: var(--rv-muted); }
+.dv-legend { display: flex; gap: 22px; justify-content: center; white-space: nowrap; font-size: 18px; color: var(--rv-muted); }
 .dv-legend b { font-family: var(--font-mono); font-weight: 600; margin-right: 6px; }
 .dv-legend .n { color: var(--rv-text); }
-.dv-legend .l { color: var(--rv-relate-2); margin: 0 0 0 4px; }
+.dv-legend .l { color: var(--rv-relate-2); }
 .dv-legend .r { color: var(--rv-relate); }
 .dv-legend .p { color: var(--rv-agent); }
 table.dv-rows { border-collapse: collapse; width: 100%; font-size: 21px; }
@@ -39,3 +39,11 @@ table.dv-rows { border-collapse: collapse; width: 100%; font-size: 21px; }
 .dv-also .tag { font-size: 14px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rv-dim); padding-top: 4px; white-space: nowrap; }
 .dv-also h4 { font-size: 21px; font-weight: 600; color: var(--rv-text); margin: 0 0 4px; }
 .slide.rv .dv-also p { font-size: 17px; line-height: 1.35; margin: 0; }
+
+/* Cypher arrows must read as typed: no <- / -> ligatures in code */
+.slide.rv .code, .slide.rv code, .slide.rv pre, .dv-legend b { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+pre.dv-pat {
+  margin: 18px 0 0; padding: 14px 16px; border-radius: 12px; white-space: pre-wrap;
+  background: rgba(12, 19, 34, 0.7); border: 1px solid var(--rv-line);
+  font-family: var(--font-mono); font-size: 17px; line-height: 1.6; color: var(--rv-relate);
+}
