@@ -1,0 +1,41 @@
+/* ──────────────────────────────────────────────────────────────────────
+   Durable Agents Hack Day deck (src/durable.tsx). Builds on the .rv look
+   from reinvent.css; only the extra pieces live here, prefixed dv-.
+   ────────────────────────────────────────────────────────────────────── */
+
+/* Title: Relate mascot alone as the hero, a subtitle under the h1 */
+.dv-title .rv-hero { top: 130px; }
+.dv-title .rv-hero .mascot { height: 360px; }
+.dv-title h1 { top: 540px; font-size: 64px; }
+.dv-title h1 .dv-sub {
+  display: block; margin-top: 18px;
+  font-family: var(--font-sans); font-size: 30px; font-weight: 400; letter-spacing: 0;
+  color: var(--rv-muted);
+}
+
+/* Cypher slide */
+.rv svg .dv-fade { transition: opacity 340ms ease; }
+.rv svg .dv-fade[data-dim="true"] { opacity: 0.25; }
+.dv-legend { display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; font-size: 20px; color: var(--rv-muted); }
+.dv-legend b { font-family: var(--font-mono); font-weight: 600; margin-right: 6px; }
+.dv-legend .n { color: var(--rv-text); }
+.dv-legend .l { color: var(--rv-relate-2); margin: 0 0 0 4px; }
+.dv-legend .r { color: var(--rv-relate); }
+.dv-legend .p { color: var(--rv-agent); }
+table.dv-rows { border-collapse: collapse; width: 100%; font-size: 21px; }
+.dv-rows th { text-align: left; font-size: 15px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--rv-dim); padding: 0 14px 8px; border-bottom: 1px solid var(--rv-line); }
+.dv-rows td { font-family: var(--font-mono); color: var(--rv-text); padding: 9px 14px; border-bottom: 1px solid var(--rv-line); }
+.dv-rows td:first-child { color: var(--rv-relate); }
+
+/* Graphs + AI */
+.dv-uses { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; flex: 1; min-height: 0; }
+.dv-use h3 { color: var(--rv-relate); }
+.slide.rv .dv-use p { font-size: 23px; }
+.dv-use .ex { margin-top: auto; font-family: var(--font-mono); font-size: 16px; color: var(--rv-agent); border-top: 1px solid var(--rv-line); padding-top: 12px; }
+.dv-also {
+  display: grid; grid-template-columns: auto repeat(3, minmax(0, 1fr)); gap: 26px; align-items: start;
+  border: 1px dashed var(--rv-line); border-radius: 16px; padding: 16px 22px;
+}
+.dv-also .tag { font-size: 14px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--rv-dim); padding-top: 4px; white-space: nowrap; }
+.dv-also h4 { font-size: 21px; font-weight: 600; color: var(--rv-text); margin: 0 0 4px; }
+.slide.rv .dv-also p { font-size: 17px; line-height: 1.35; margin: 0; }
